@@ -2435,6 +2435,58 @@
         "total": 21.9,
         "notes": []
       }
+    },
+    {
+      "id": "mxj3om5w09vojh",
+      "timestamp": "2026-12-11T14:47:51.861Z",
+      "action": "delete",
+      "bookingId": "mxj3dmf02pjo1q",
+      "actor": {
+        "deviceId": "qr:3388",
+        "firstName": "Admin",
+        "lastName": "",
+        "idPerson": "3388",
+        "email": ""
+      },
+      "booking": {
+        "id": "mxj3dmf02pjo1q",
+        "deviceId": "qr:10226573",
+        "createdAt": "2026-12-11T14:39:18.972Z",
+        "firstName": "Alex",
+        "lastName": "Albicker",
+        "idPerson": "10226573",
+        "email": "alex.albicker@students.fhnw.ch",
+        "jahreskurs": "BA 6. Sem.",
+        "paymentType": "privat",
+        "items": [
+          {
+            "materialId": "gk-80x55-1.0",
+            "label": "1 mm",
+            "group": "GK / Graukarton (80 × 55 cm)",
+            "unitPrice": 1.5,
+            "qty": 1
+          },
+          {
+            "materialId": "gk-80x55-1.5",
+            "label": "1.5 mm",
+            "group": "GK / Graukarton (80 × 55 cm)",
+            "unitPrice": 1.8,
+            "qty": 2
+          }
+        ],
+        "plates": [],
+        "total": 5.1,
+        "notes": [
+          {
+            "id": "mxj3ibo4wd6ins",
+            "text": "1 zurück",
+            "author": "Alex Albicker",
+            "authorDeviceId": "qr:10226573",
+            "createdAt": "2026-12-11T14:42:58.324Z"
+          }
+        ],
+        "updatedAt": "2026-12-11T14:43:11.437Z"
+      }
     }
   ]
 }
