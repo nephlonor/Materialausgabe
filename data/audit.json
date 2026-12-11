@@ -2226,6 +2226,26 @@
         "authorDeviceId": "qr:10226573",
         "createdAt": "2026-12-11T14:42:31.177Z"
       }
+    },
+    {
+      "id": "mxj3idmv50bhml",
+      "timestamp": "2026-12-11T14:43:00.871Z",
+      "action": "note",
+      "bookingId": "mxj3dmf02pjo1q",
+      "actor": {
+        "deviceId": "qr:10226573",
+        "firstName": "Alex",
+        "lastName": "Albicker",
+        "idPerson": "10226573",
+        "email": "alex.albicker@students.fhnw.ch"
+      },
+      "note": {
+        "id": "mxj3ibo4wd6ins",
+        "text": "1 zurück",
+        "author": "Alex Albicker",
+        "authorDeviceId": "qr:10226573",
+        "createdAt": "2026-12-11T14:42:58.324Z"
+      }
     }
   ]
 }
