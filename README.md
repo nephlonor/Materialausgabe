@@ -14,9 +14,14 @@ Buchungen werden als JSON-Datei (`data/bookings.json`) im Repository gespeichert
 - **Kiosk-Betrieb (ein Gerät)**: Startseite = Übersicht aller Buchungen (neueste zuoberst).
   Die Kamera prüft jede Sekunde auf einen QR-Code – auch wenn bereits jemand eingeloggt ist.
   Neuer Code → Benutzerwechsel (Formular/Warenkorb bleibt offen, Wechsel wird angezeigt).
-  Nach 30 s ohne Aktivität automatischer Logout zurück zur Übersicht.
+  Nach 3 Minuten ohne Aktivität automatischer Logout zurück zur Übersicht.
 - **Admin-QR-Code**: Tab „Admin" mit Preisänderung (`data/prices.json`) und Export von Buchungsliste/Audit-Log.
   Admin bleibt eingeloggt (auch nach Neustart), bis der Admin-QR-Code erneut oder ein Studenten-QR-Code gezeigt wird (danach keine automatische Wieder-Anmeldung).
+  Export auch als Excel-CSV (eine Zeile pro Position, inkl. „Gastbuchung erfasst von“).
+  Login-QR-Codes als PDF: alle Studierenden oder einzeln (bei Verlust) – wird im Browser erzeugt, nur im Admin.
+- **MDF nach Fläche**: Stärke wählen, Länge × Breite (cm) eingeben. Massgebend ist der vom Admin gesetzte Preis
+  pro Platte 90 × 60 cm; m²-Preis = Preis / 0.54 m², auf ganze Franken gerundet; Positionspreis auf 5 Rappen gerundet.
+  Stärken ohne Preis sind nicht wählbar (`data/prices.json` → `mdf`).
 - **Gastbuchung**: Person per Suche (Nach-/Vorname) aus `data/students.json` + bisherigen Buchungen auswählen;
   die Buchung wird immer einem Konto zugewiesen. Bearbeiten dürfen die betroffene Person und die buchende Person (`bookedBy`).
 - Das Kamerabild wird nicht angezeigt, die Kamera scannt unsichtbar im Hintergrund.
