@@ -2163,6 +2163,49 @@
         "total": 21.9,
         "notes": []
       }
+    },
+    {
+      "id": "mxj3fwefztx9c3",
+      "timestamp": "2026-12-11T14:41:05.223Z",
+      "action": "create",
+      "bookingId": "mxj3futx3kk2h9",
+      "actor": {
+        "deviceId": "qr:10226573",
+        "firstName": "Alex",
+        "lastName": "Albicker",
+        "idPerson": "10226573",
+        "email": "alex.albicker@students.fhnw.ch"
+      },
+      "booking": {
+        "id": "mxj3futx3kk2h9",
+        "deviceId": "qr:10226573",
+        "createdAt": "2026-12-11T14:41:03.189Z",
+        "firstName": "Alex",
+        "lastName": "Albicker",
+        "idPerson": "10226573",
+        "email": "alex.albicker@students.fhnw.ch",
+        "jahreskurs": "BA 6. Sem.",
+        "paymentType": "privat",
+        "items": [
+          {
+            "materialId": "mdf-8",
+            "label": "8 mm, 100 × 60 cm (0.60 m² à CHF 14.00)",
+            "group": "MDF",
+            "unitPrice": 9,
+            "qty": 1,
+            "mdf": {
+              "thickness": 8,
+              "lengthCm": 100,
+              "widthCm": 60,
+              "areaM2": 0.6,
+              "m2Price": 14
+            }
+          }
+        ],
+        "plates": [],
+        "total": 9,
+        "notes": []
+      }
     }
   ]
 }
