@@ -236,3 +236,31 @@ const GH = {
     return result;
   },
 };
+
+// Preise (vom Admin änderbar) in data/prices.json: { prices: { materialId: CHF } }
+GH.pricesPath = "data/prices.json";
+GH.loadPrices = async function () {
+  if (this.hasToken()) {
+    const { data } = await this._apiGetPath(this.pricesPath, { prices: {} });
+    return data;
+  }
+  const url = `https://raw.githubusercontent.com/${this.owner}/${this.repo}/${this.branch}/${this.pricesPath}?t=${Date.now()}`;
+  const res = await fetch(url, { cache: "no-store" });
+  if (res.status === 404) return { prices: {} };
+  if (!res.ok) throw new Error(`Preise laden fehlgeschlagen (${res.status})`);
+  return await res.json();
+};
+GH.savePrices = async function (prices, actor) {
+  let before = null;
+  await this._withRetryPath(this.pricesPath, { prices: {} }, (data) => {
+    before = JSON.parse(JSON.stringify(data.prices || {}));
+    return { prices, updatedAt: new Date().toISOString() };
+  }, "Preise angepasst");
+  await this._writeAudit({
+    id: this._auditId(),
+    timestamp: new Date().toISOString(),
+    action: "prices",
+    actor: actor || null,
+    before, after: prices,
+  });
+};

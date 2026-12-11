@@ -690,3 +690,107 @@ textarea { resize: vertical; min-height: 80px; }
   .material-row { grid-template-columns: 1fr auto; }
   .material-row .sub { grid-column: 1 / -1; text-align: right; }
 }
+
+/* ================= QR-Login / Session ================= */
+.topbar-right { display: flex; align-items: center; gap: 8px; }
+.session-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 3px 4px 3px 12px;
+  font-size: 13px;
+}
+.session-pill .sp-name { max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.session-pill .sp-sec { font-variant-numeric: tabular-nums; color: var(--text-dim); min-width: 28px; text-align: right; }
+.session-pill.warn { border-color: var(--warning); }
+.session-pill.warn .sp-sec { color: var(--warning); font-weight: 600; }
+.session-pill .btn.small { border-radius: 999px; padding: 4px 10px; }
+
+.scan-card { text-align: center; }
+.scan-card .btn.primary { font-size: 17px; padding: 14px 16px; }
+.scan-card .link-btn {
+  background: none; border: none; color: var(--text-dim);
+  text-decoration: underline; font-size: 13px; margin-top: 10px; cursor: pointer;
+}
+
+.cam {
+  position: fixed;
+  right: 12px;
+  bottom: calc(12px + var(--safe-bottom));
+  width: 160px;
+  height: 160px;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: #000;
+  border: 2px solid var(--border);
+  box-shadow: var(--shadow);
+  z-index: 300;
+}
+.cam video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cam video.mirrored { transform: scaleX(-1); }
+.cam-frame {
+  position: absolute; inset: 12%;
+  border: 2px solid var(--accent);
+  border-radius: 8px;
+  pointer-events: none;
+}
+.cam-switch {
+  position: absolute; top: 4px; right: 4px;
+  width: 28px; height: 28px; border-radius: 50%;
+  border: none; background: rgba(0,0,0,0.55); color: #fff; font-size: 15px; cursor: pointer;
+}
+.cam.hit { animation: camhit 0.8s ease; }
+@keyframes camhit { 0% { border-color: var(--accent); box-shadow: 0 0 0 6px var(--accent); } 100% { border-color: var(--border); } }
+
+.switch-banner {
+  position: fixed;
+  top: calc(70px + var(--safe-top));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(680px, calc(100vw - 32px));
+  z-index: 150;
+  box-shadow: var(--shadow);
+  font-weight: 500;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--warning);
+  color: #111;
+  font-size: 15px;
+  text-align: center;
+}
+.switch-banner s { opacity: 0.7; }
+.switch-banner.flash, .session-pill.flash { animation: flash 0.6s ease 2; }
+@keyframes flash { 50% { filter: brightness(1.4); } }
+
+.price-group { margin-top: 10px; }
+.price-group-title { font-size: 13px; color: var(--text-dim); margin-bottom: 4px; }
+.price-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 6px 0; border-bottom: 1px solid var(--border);
+}
+.price-row input {
+  width: 110px; text-align: right;
+  background: var(--bg-elev-2); color: var(--text);
+  border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 6px 8px; font-size: 15px;
+}
+/* Kamera unten rechts: auf schmalen Screens Platz neben der Summenleiste freihalten */
+@media (max-width: 1099px) {
+  body.has-cam .summary-bar { margin-right: 168px; }
+  body.has-cam #main { padding-bottom: 190px; }
+}
+@media (min-width: 1100px) {
+  .cam { width: 240px; height: 240px; right: 24px; bottom: 24px; }
+}
+
+.qr-box {
+  background: #fff;
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  width: 100%;
+  max-width: 300px;
+  margin: 0 auto;
+}
+.qr-box svg { display: block; width: 100%; height: auto; }

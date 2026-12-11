@@ -22,16 +22,31 @@
     <div id="install-banner" hidden style="display:none"></div>
     <header class="topbar">
       <h1 id="page-title">Materialausgabe</h1>
-      <button id="settings-btn" class="icon-btn" title="Einstellungen" aria-label="Einstellungen">⚙</button>
+      <div class="topbar-right">
+        <div id="session-pill" class="session-pill" hidden style="display:none">
+          <span id="sp-name" class="sp-name"></span>
+          <span id="sp-sec" class="sp-sec"></span>
+          <button id="sp-logout" class="btn small" type="button">Abmelden</button>
+        </div>
+      </div>
     </header>
 
     <nav class="tabs" id="tabs" hidden style="display:none">
       <button class="tab active" data-view="book">Buchen</button>
       <button class="tab" data-view="list">Buchungsliste</button>
       <button class="tab" data-view="edit">Buchungen Anpassen</button>
+      <button class="tab" data-view="admin" hidden style="display:none">Admin</button>
     </nav>
 
     <main id="main"></main>
+
+    <div id="switch-banner" class="switch-banner" hidden style="display:none"></div>
+
+    <div id="cam" class="cam" hidden style="display:none">
+      <video id="cam-video" playsinline muted autoplay></video>
+      <div class="cam-frame"></div>
+      <button id="cam-switch" class="cam-switch" type="button" title="Kamera wechseln" aria-label="Kamera wechseln">⟲</button>
+    </div>
 
     <div id="toast" class="toast" hidden style="display:none"></div>
     <div id="modal" class="modal" hidden style="display:none">
@@ -46,6 +61,7 @@
     </div>
   </div>
 
+  <script src="js/vendor/jsQR.min.js?v=__BUILD_ID__"></script>
   <script src="js/config.js?v=__BUILD_ID__"></script>
   <script src="js/materials.js?v=__BUILD_ID__"></script>
   <script src="js/github.js?v=__BUILD_ID__"></script>

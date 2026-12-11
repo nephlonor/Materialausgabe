@@ -11,6 +11,22 @@ Buchungen werden als JSON-Datei (`data/bookings.json`) im Repository gespeichert
 - **Buchen** schreibt direkt via GitHub API in `data/bookings.json`
 - **Buchungsliste** zeigt alle Buchungen aller Studenten (read-only via Raw-URL, ohne Rate-Limit)
 - **Buchungen anpassen**: nur eigene Buchungen, sortiert nach Datum, mit Bearbeiten/Löschen
+- **Kiosk-Betrieb (ein Gerät)**: Startseite = Übersicht aller Buchungen (neueste zuoberst).
+  Die Kamera prüft jede Sekunde auf einen QR-Code – auch wenn bereits jemand eingeloggt ist.
+  Neuer Code → Benutzerwechsel (Formular/Warenkorb bleibt offen, Wechsel wird angezeigt).
+  Nach 30 s ohne Aktivität automatischer Logout zurück zur Übersicht.
+- **Admin-QR-Code**: Tab „Admin" mit Preisänderung (`data/prices.json`) und Export von Buchungsliste/Audit-Log.
+
+## Login-QR-Codes erzeugen
+
+```
+pip install reportlab qrcode
+python3 tools/make_qr_pdf.py -o login-qr-codes.pdf                 # alle Personen aus data/bookings.json
+python3 tools/make_qr_pdf.py --extra neue.csv --only-extra -o neu.pdf  # nur neue Personen
+python3 tools/make_qr_pdf.py --new-admin-key ...                    # neuer Admin-QR (Hash → js/config.js, committen!)
+```
+
+Das PDF enthält Personendaten und darf nicht ins Repository.
 
 ## Setup
 
@@ -36,7 +52,10 @@ index.html              # Entry
 css/style.css           # Dark-Mode UI
 js/materials.js         # Material-Katalog (Preise)
 js/github.js            # GitHub Contents API
-js/app.js               # State + Views
+js/app.js               # State + Views, QR-Login/Session
+js/vendor/              # jsQR (Apache-2.0, Scan-Fallback ohne BarcodeDetector)
+tools/make_qr_pdf.py    # PDF mit Login-QR-Codes (50 × 50 mm)
+data/prices.json        # Preis-Overrides (vom Admin gesetzt)
 data/bookings.json      # Datenstore
 .github/workflows/      # Pages-Deploy
 ```
