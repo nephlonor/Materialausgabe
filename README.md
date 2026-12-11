@@ -16,6 +16,8 @@ Buchungen werden als JSON-Datei (`data/bookings.json`) im Repository gespeichert
   Neuer Code → Benutzerwechsel (Formular/Warenkorb bleibt offen, Wechsel wird angezeigt).
   Nach 30 s ohne Aktivität automatischer Logout zurück zur Übersicht.
 - **Admin-QR-Code**: Tab „Admin" mit Preisänderung (`data/prices.json`) und Export von Buchungsliste/Audit-Log.
+  Admin bleibt eingeloggt (auch nach Neustart), bis der Admin-QR-Code erneut oder ein Studenten-QR-Code gezeigt wird (danach keine automatische Wieder-Anmeldung).
+- Das Kamerabild wird nicht angezeigt, die Kamera scannt unsichtbar im Hintergrund.
 
 ## Login-QR-Codes erzeugen
 

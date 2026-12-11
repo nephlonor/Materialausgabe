@@ -203,7 +203,6 @@ document.addEventListener("DOMContentLoaded", () => {
   applyPaymentTheme(state.paymentType);
   showInstallBanner();
   document.getElementById("sp-logout").addEventListener("click", () => endSession("manual"));
-  document.getElementById("cam-switch").addEventListener("click", switchScannerCamera);
   ["pointerdown", "keydown", "input", "wheel", "touchstart", "scroll"].forEach(ev =>
     document.addEventListener(ev, bumpSession, { capture: true, passive: true }));
   setInterval(() => {
@@ -215,6 +214,7 @@ document.addEventListener("DOMContentLoaded", () => {
   renderHome();
   refreshBookings();
   loadPrices();
+  restoreAdminSession();
   startScanner();
 });
 
@@ -1237,6 +1237,7 @@ const ADMIN_ID = "3388";
 const session = {
   active: false,
   isAdmin: false,
+  since: 0,
   expiresAt: 0,
   tick: null,
   busy: 0,               // laufende Server-Requests: währenddessen nicht abmelden/wechseln
@@ -1262,6 +1263,7 @@ function startSession(profile, isAdmin) {
   if (session.active && samePerson(state.profile, profile)) { bumpSession(); return; }
   const prev = session.active ? state.profile : null;
   session.active = true;
+  if (!!isAdmin !== session.isAdmin || !prev) session.since = Date.now();
   session.isAdmin = !!isAdmin;
   session.homeDeviceId = session.homeDeviceId || state.deviceId;
   state.profile = profile;
@@ -1318,6 +1320,7 @@ function bumpSession() {
 
 function sessionTick() {
   if (!session.active) return;
+  if (session.isAdmin) { document.getElementById("sp-sec").textContent = ""; return; } // Admin: kein Timeout
   const remaining = session.expiresAt - Date.now();
   const sec = Math.max(0, Math.ceil(remaining / 1000));
   const pill = document.getElementById("session-pill");
@@ -1333,6 +1336,7 @@ function endSession(reason) {
   if (!session.active) return;
   session.active = false;
   session.isAdmin = false;
+  try { localStorage.removeItem(LS_ADMIN); } catch {}
   clearInterval(session.tick);
   session.tick = null;
   closeModal();
@@ -1347,7 +1351,7 @@ function endSession(reason) {
   hide("switch-banner");
   renderHome();
   refreshBookings();
-  toast(reason === "timeout" ? "Automatisch abgemeldet" : "Abgemeldet");
+  toast(reason === "timeout" ? "Automatisch abgemeldet" : reason === "admin" ? "Admin abgemeldet" : "Abgemeldet");
 }
 
 async function sha256Hex(text) {
@@ -1366,7 +1370,7 @@ async function parseLoginQr(text) {
   if (obj && obj.admin) {
     const expected = (typeof APP_CONFIG !== "undefined" && APP_CONFIG.adminKeyHash) || "";
     if (expected && (await sha256Hex(String(obj.admin))) === expected) {
-      return { profile: { firstName: "Admin", lastName: "", idPerson: ADMIN_ID, email: "", jahreskurs: "" }, isAdmin: true };
+      return { profile: { firstName: "Admin", lastName: "", idPerson: ADMIN_ID, email: "", jahreskurs: "" }, isAdmin: true, adminKey: String(obj.admin) };
     }
     return { error: "Admin-QR-Code ungültig" };
   }
@@ -1399,7 +1403,10 @@ async function parseLoginQr(text) {
 // ================= Kamera-Scanner (läuft dauerhaft, prüft jede Sekunde) =================
 const LS_CAM = "ma.scannerFacing.v1";
 const SCAN_INTERVAL_MS = 1000;
-const scanner = { stream: null, timer: null, detector: null, canvas: null, lastErr: 0, decoding: false, error: "" };
+const SCAN_HOLD_MS = 2500;
+const LS_ADMIN = "ma.adminKey.v1";
+const ADMIN_TOGGLE_GUARD_MS = 5000;
+const scanner = { stream: null, timer: null, detector: null, canvas: null, lastErr: 0, decoding: false, error: "", lastText: "", lastSeenAt: 0 };
 
 async function startScanner() {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -1444,13 +1451,10 @@ async function startCamera() {
 
 function updateCamUi() {
   const ok = !!scanner.stream && !scanner.error;
-  const cam = document.getElementById("cam");
-  if (cam) { if (ok) show(cam, "block"); else hide(cam); }
-  document.body.classList.toggle("has-cam", ok);
   const btn = document.getElementById("cam-start");
   if (btn) btn.hidden = ok;
   const hint = document.getElementById("cam-hint");
-  if (hint) hint.textContent = scanner.error || "Zum Einloggen deinen persönlichen QR-Code vor die Kamera (unten rechts) halten.";
+  if (hint) hint.textContent = scanner.error || "Zum Einloggen deinen persönlichen QR-Code vor die Kamera halten.";
 }
 
 function switchScannerCamera() {
@@ -1495,7 +1499,14 @@ async function scanOnce() {
   scanner.decoding = true;
   try {
     const text = await decodeFrame(video);
-    if (text) await handleScan(text);
+    const now = Date.now();
+    if (text) {
+      // Derselbe Code, der ununterbrochen vor der Kamera bleibt, zählt nur einmal
+      const held = text === scanner.lastText && now - scanner.lastSeenAt < SCAN_HOLD_MS;
+      scanner.lastText = text;
+      scanner.lastSeenAt = now;
+      if (!held) await handleScan(text);
+    }
   } catch (e) {
     console.warn(e);
   } finally {
@@ -1504,12 +1515,22 @@ async function scanOnce() {
 }
 
 async function handleScan(text) {
-  const { profile, isAdmin, error } = await parseLoginQr(text);
+  const { profile, isAdmin, adminKey, error } = await parseLoginQr(text);
   if (profile) {
+    if (isAdmin) {
+      // Admin-QR-Code schaltet um: einloggen bzw. erneut zeigen = abmelden
+      if (session.active && session.isAdmin) {
+        // kurz nach Login/Neustart nicht gleich wieder abmelden (Code noch vor der Kamera)
+        if (Date.now() - session.since > ADMIN_TOGGLE_GUARD_MS) endSession("admin");
+        return;
+      }
+      try { localStorage.setItem(LS_ADMIN, adminKey); } catch {}
+    } else if (session.active && session.isAdmin) {
+      // Studenten-Code meldet Admin ab (keine automatische Wieder-Anmeldung) und loggt den Studenten ein
+      try { localStorage.removeItem(LS_ADMIN); } catch {}
+    }
     const isNew = !session.active || !samePerson(state.profile, profile);
     if (isNew && navigator.vibrate) try { navigator.vibrate(80); } catch {}
-    const cam = document.getElementById("cam");
-    if (cam && isNew) { cam.classList.remove("hit"); void cam.offsetWidth; cam.classList.add("hit"); }
     startSession(profile, isAdmin);
     return;
   }
@@ -1518,4 +1539,16 @@ async function handleScan(text) {
     scanner.lastErr = now;
     toast(error, "error");
   }
+}
+
+// Admin bleibt über Neustarts eingeloggt: gespeicherten Schlüssel beim Start erneut prüfen
+window.switchScannerCamera = () => switchScannerCamera();
+
+async function restoreAdminSession() {
+  let key = null;
+  try { key = localStorage.getItem(LS_ADMIN); } catch {}
+  if (!key) return;
+  const { profile, isAdmin } = await parseLoginQr(JSON.stringify({ ma: 1, admin: key }));
+  if (profile && isAdmin) startSession(profile, true);
+  else try { localStorage.removeItem(LS_ADMIN); } catch {}
 }
