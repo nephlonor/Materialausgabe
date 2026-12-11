@@ -690,7 +690,7 @@ async function refreshBookings() {
 function bookingSearchHaystack(b) {
   const parts = [
     b.firstName, b.lastName, b.idPerson, b.email, b.jahreskurs,
-    b.paymentType, b.guest ? "gast gastbuchung" : "",
+    b.paymentType, b.guest ? "gast gastbuchung" : "", b.bookedBy && b.bookedBy.name,
     ...(Array.isArray(b.items) ? b.items.flatMap(i => [i.group, i.label]) : []),
     ...(Array.isArray(b.plates) ? b.plates : []),
     ...(Array.isArray(b.notes) ? b.notes.flatMap(n => [n.text, n.author]) : []),
@@ -919,6 +919,7 @@ function bookingCardHtml(b, opts = {}) {
         const meta = [b.jahreskurs, id && id !== "3388" ? `ID ${id}` : ""].filter(Boolean).map(esc).join(" · ");
         return meta ? `<div class="meta">${meta}</div>` : "";
       })()}
+      ${b.guest ? `<div class="booked-by">Gastbuchung erfasst von <b>${esc((b.bookedBy && b.bookedBy.name) || "unbekannt")}</b></div>` : ""}
       ${b.items && b.items.length ? `<ul>
         ${b.items.map(i => `<li>${esc(i.group)} — ${esc(i.label)} × ${i.qty} <span class="muted">(${formatCHF(i.qty * i.unitPrice)})</span></li>`).join("")}
       </ul>` : ""}
