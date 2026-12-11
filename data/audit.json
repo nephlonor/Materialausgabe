@@ -1986,6 +1986,51 @@
         "total": 5.2,
         "notes": []
       }
+    },
+    {
+      "id": "mxiz9rf6t4cahi",
+      "timestamp": "2026-12-11T12:44:20.370Z",
+      "action": "delete",
+      "bookingId": "mxiz8xingw77se",
+      "actor": {
+        "deviceId": "qr:10226573",
+        "firstName": "Alex",
+        "lastName": "Albicker",
+        "idPerson": "10226573",
+        "email": "alex.albicker@students.fhnw.ch"
+      },
+      "booking": {
+        "id": "mxiz8xingw77se",
+        "deviceId": "qr:10226573",
+        "createdAt": "2026-12-11T12:43:41.615Z",
+        "firstName": "Alex",
+        "lastName": "Albicker",
+        "idPerson": "10226573",
+        "email": "alex.albicker@students.fhnw.ch",
+        "jahreskurs": "BA 6. Sem.",
+        "paymentType": "privat",
+        "items": [
+          {
+            "materialId": "gk-80x55-1.0",
+            "label": "1 mm",
+            "group": "GK / Graukarton (80 × 55 cm)",
+            "unitPrice": 1.5,
+            "qty": 2
+          },
+          {
+            "materialId": "gk-80x55-2.0",
+            "label": "2 mm",
+            "group": "GK / Graukarton (80 × 55 cm)",
+            "unitPrice": 2.2,
+            "qty": 1
+          }
+        ],
+        "plates": [
+          "MDF, 20mm, 60x60"
+        ],
+        "total": 5.2,
+        "notes": []
+      }
     }
   ]
 }
