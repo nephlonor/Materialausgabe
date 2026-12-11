@@ -485,12 +485,9 @@ async function submitGuestBooking() {
   } catch {}
   const wrap = document.createElement("div");
   wrap.innerHTML = `
-    <p class="muted" style="margin-top:0">Daten des Gastes eingeben. Nach der Bestätigung kann die Buchung nur noch von der angegebenen Person angepasst werden, sofern ID-Person korrekt angegeben wird.</p>
+    <p class="muted" style="margin-top:0">Name des Gastes eingeben.</p>
     <label class="field"><span>Vorname *</span><input id="g-first" type="text" autocomplete="off" value="${esc(prefill.firstName || "")}" /></label>
     <label class="field"><span>Nachname *</span><input id="g-last" type="text" autocomplete="off" value="${esc(prefill.lastName || "")}" /></label>
-    <label class="field"><span>ID-Person *</span><input id="g-id" type="text" inputmode="numeric" autocomplete="off" value="${esc(prefill.idPerson || "")}" /></label>
-    <label class="field"><span>E-Mail *</span><input id="g-email" type="email" autocomplete="off" value="${esc(prefill.email || "")}" /></label>
-    <label class="field"><span>Jahreskurs *</span><input id="g-kurs" type="text" autocomplete="off" value="${esc(prefill.jahreskurs || "")}" /></label>
   `;
   const guest = {};
   const ok = await modal({
@@ -501,15 +498,9 @@ async function submitGuestBooking() {
       const data = {
         firstName: root.querySelector("#g-first").value.trim(),
         lastName: root.querySelector("#g-last").value.trim(),
-        idPerson: root.querySelector("#g-id").value.trim(),
-        email: root.querySelector("#g-email").value.trim(),
-        jahreskurs: root.querySelector("#g-kurs").value.trim(),
       };
-      for (const k of Object.keys(data)) {
-        if (!data[k]) { toast("Bitte alle Felder ausfüllen", "error"); return false; }
-      }
-      if (!/^\S+@\S+\.\S+$/.test(data.email)) { toast("Ungültige E-Mail", "error"); return false; }
-      Object.assign(guest, data);
+      if (!data.firstName || !data.lastName) { toast("Bitte Vor- und Nachname ausfüllen", "error"); return false; }
+      Object.assign(guest, data, { idPerson: "", email: "", jahreskurs: "" });
     },
   });
   if (!ok) return;
@@ -527,7 +518,7 @@ async function submitGuestBooking() {
   let guestPaymentType = state.paymentType;
   const confirmWrap = document.createElement("div");
   confirmWrap.innerHTML = `
-    <p class="muted" style="margin-top:0">Gast: <b>${esc(guest.firstName)} ${esc(guest.lastName)}</b> · ID ${esc(guest.idPerson)} · ${esc(guest.jahreskurs)}</p>
+    <p class="muted" style="margin-top:0">Gast: <b>${esc(guest.firstName)} ${esc(guest.lastName)}</b></p>
     ${items.length ? `<ul style="margin:0 0 10px; padding-left:18px; font-size:14px">
       ${items.map(i => `<li>${esc(i.group)} — ${esc(i.label)} × ${i.qty} = ${formatCHF(i.qty * i.unitPrice)}</li>`).join("")}
     </ul>` : ""}
@@ -768,7 +759,7 @@ function perPersonSummaryHtml() {
             const hay = `${g.name} ${g.idPerson}`.toLowerCase();
             return `
             <tr class="pp-row" data-search="${esc(hay)}" data-idperson="${esc(g.idPerson)}" data-name="${esc(g.name)}">
-              <td><div class="pp-name pp-name-clickable">${esc(g.name)}</div><div class="pp-id">${String(g.idPerson).trim() === "3388" ? "" : `ID ${esc(g.idPerson)} · `}${g.count} Buchung${g.count === 1 ? "" : "en"}</div></td>
+              <td><div class="pp-name pp-name-clickable">${esc(g.name)}</div><div class="pp-id">${["3388", "?", ""].includes(String(g.idPerson).trim()) ? "" : `ID ${esc(g.idPerson)} · `}${g.count} Buchung${g.count === 1 ? "" : "en"}</div></td>
               <td class="num">${formatCHF(g.privat)}</td>
               <td class="num">${formatCHF(g.institut)}</td>
             </tr>`;
@@ -883,7 +874,11 @@ function bookingCardHtml(b, opts = {}) {
         <span class="who">${esc(b.firstName)} ${esc(b.lastName)}</span>
         <span class="when">${esc(when)}</span>
       </div>
-      <div class="meta">${esc(b.jahreskurs)}${String(b.idPerson ?? "").trim() === "3388" ? "" : ` · ID ${esc(b.idPerson)}`}</div>
+      ${(() => {
+        const id = String(b.idPerson ?? "").trim();
+        const meta = [b.jahreskurs, id && id !== "3388" ? `ID ${id}` : ""].filter(Boolean).map(esc).join(" · ");
+        return meta ? `<div class="meta">${meta}</div>` : "";
+      })()}
       ${b.items && b.items.length ? `<ul>
         ${b.items.map(i => `<li>${esc(i.group)} — ${esc(i.label)} × ${i.qty} <span class="muted">(${formatCHF(i.qty * i.unitPrice)})</span></li>`).join("")}
       </ul>` : ""}
