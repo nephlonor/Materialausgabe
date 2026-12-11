@@ -20,8 +20,7 @@ Buchungen werden als JSON-Datei (`data/bookings.json`) im Repository gespeichert
   Export auch als Excel-CSV (eine Zeile pro Position, inkl. „Gastbuchung erfasst von“).
   Login-QR-Codes als PDF: alle Studierenden oder einzeln (bei Verlust) – wird im Browser erzeugt, nur im Admin.
 - **MDF nach Fläche**: Stärke wählen, Länge × Breite (cm) eingeben. Hinterlegt ist der m²-Preis pro Stärke
-  (ganze Franken, im Admin änderbar, `data/prices.json` → `mdfM2`). Stückpreis = Fläche × m²-Preis, auf ganze
-  Franken aufgerundet – eine Platte 90 × 60 cm ergibt so genau den Preis der Preisliste.
+  (im Admin änderbar, `data/prices.json` → `mdfM2`). Stückpreis = Fläche × m²-Preis.
 - **Gastbuchung**: Person per Suche (Nach-/Vorname) aus `data/students.json` + bisherigen Buchungen auswählen;
   die Buchung wird immer einem Konto zugewiesen. Bearbeiten dürfen die betroffene Person und die buchende Person (`bookedBy`).
 - Das Kamerabild wird nicht angezeigt, die Kamera scannt unsichtbar im Hintergrund.
