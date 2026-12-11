@@ -12,6 +12,7 @@ CSV-Spalten (mit Kopfzeile): Vorname,Nachname,ID-Person,E-Mail,Jahreskurs
 js/config.js (danach committen + deployen) und druckt den Admin-QR-Code auf eine eigene Seite.
 Alte Admin-QR-Codes werden damit ungültig. Der Schlüssel selbst steht nur im PDF.
 
+Die gedruckten Personen werden in data/students.json eingetragen (Personensuche bei Gastbuchungen).
 Das PDF enthält Personendaten: nicht ins (öffentliche) Repository committen.
 """
 import argparse
@@ -70,6 +71,19 @@ def set_admin_hash(h):
     cfg.write_text(s2)
 
 
+def update_roster(ps):
+    """Personen in data/students.json eintragen (Basis für die Personensuche bei Gastbuchungen)."""
+    path = ROOT / "data" / "students.json"
+    data = json.loads(path.read_text()) if path.exists() else {"students": []}
+    roster = {(x["idPerson"], x["firstName"], x["lastName"]): x for x in data.get("students", [])}
+    for p in ps:
+        roster[(p["i"], p["f"], p["l"])] = {"firstName": p["f"], "lastName": p["l"], "idPerson": p["i"],
+                                            "email": p["e"], "jahreskurs": p["k"]}
+    out = sorted(roster.values(), key=lambda x: (x["lastName"].lower(), x["firstName"].lower()))
+    path.write_text(json.dumps({"students": out}, ensure_ascii=False, indent=2) + "\n")
+    return len(out)
+
+
 def payload(p):
     return json.dumps({"ma": 1, **p}, ensure_ascii=False, separators=(",", ":"))
 
@@ -114,6 +128,7 @@ def main():
     ap.add_argument("--extra", help="CSV mit zusätzlichen/neuen Personen")
     ap.add_argument("--only-extra", action="store_true", help="nur Personen aus --extra drucken")
     ap.add_argument("--new-admin-key", action="store_true")
+    ap.add_argument("--no-roster", action="store_true", help="data/students.json nicht aktualisieren")
     args = ap.parse_args()
 
     ps = [] if args.only_extra else people()
@@ -149,6 +164,8 @@ def main():
                   payload(p), f'{p["f"]} {p["l"]}', f'ID {p["i"]}')
     c.save()
     print(f"{len(ps)} QR-Codes → {args.out}")
+    if not args.no_roster:
+        print(f"data/students.json: {update_roster(ps)} Personen (committen)")
 
 
 if __name__ == "__main__":

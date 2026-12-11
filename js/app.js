@@ -7,6 +7,7 @@ const state = {
   plates: [""],         // Platten Zuschnitte (Freitext-Liste)
   paymentType: "privat",// "privat" | "institut"
   bookings: [],         // alle Buchungen vom Server
+  students: [],         // Personenliste (data/students.json)
   searchListing: "",    // Suchstring in Buchungsliste
   searchPerson: "",     // Suchstring in Übersicht pro Person
   ppOpen: false,        // Übersicht pro Person aufgeklappt?
@@ -98,7 +99,6 @@ function bindPaymentToggle(container, onChange) {
 const LS = {
   profile: "ma.profile.v1",
   deviceId: "ma.deviceId.v1",
-  lastGuest: "ma.lastGuest.v1",
   installDismissed: "ma.installDismissed.v1",
 };
 
@@ -206,7 +206,7 @@ document.addEventListener("DOMContentLoaded", () => {
   ["pointerdown", "keydown", "input", "wheel", "touchstart", "scroll"].forEach(ev =>
     document.addEventListener(ev, bumpSession, { capture: true, passive: true }));
   setInterval(() => {
-    if (state.view === "home" && !session.active) { refreshBookings(); loadPrices(); }
+    if (state.view === "home" && !session.active) { refreshBookings(); loadPrices(); loadStudents(); }
   }, 60000);
   document.querySelectorAll(".tab").forEach(t => {
     t.addEventListener("click", () => switchView(t.dataset.view));
@@ -214,6 +214,7 @@ document.addEventListener("DOMContentLoaded", () => {
   renderHome();
   refreshBookings();
   loadPrices();
+  loadStudents();
   restoreAdminSession();
   startScanner();
 });
@@ -478,29 +479,66 @@ async function submitGuestBooking() {
     toast("Buchungs-Token fehlt – siehe Hinweis oben", "error");
     return;
   }
-  let prefill = {};
-  if (!session.active) try {
-    const raw = localStorage.getItem(LS.lastGuest);
-    if (raw) prefill = JSON.parse(raw) || {};
-  } catch {}
   const wrap = document.createElement("div");
   wrap.innerHTML = `
-    <p class="muted" style="margin-top:0">Name des Gastes eingeben.</p>
-    <label class="field"><span>Vorname *</span><input id="g-first" type="text" autocomplete="off" value="${esc(prefill.firstName || "")}" /></label>
-    <label class="field"><span>Nachname *</span><input id="g-last" type="text" autocomplete="off" value="${esc(prefill.lastName || "")}" /></label>
+    <p class="muted" style="margin-top:0">Person suchen (Nach- oder Vorname) und aus der Liste auswählen. Die Buchung wird ihrem Konto zugewiesen.</p>
+    <label class="field"><span>Nachname *</span><input id="g-last" type="text" autocomplete="off" autocapitalize="words" /></label>
+    <label class="field"><span>Vorname *</span><input id="g-first" type="text" autocomplete="off" autocapitalize="words" /></label>
+    <div id="g-sugg" class="sugg"></div>
+    <div id="g-sel" class="hint" hidden></div>
   `;
+  const people = knownPeople().filter(p => p.idPerson !== state.profile.idPerson);
+  const lastEl = wrap.querySelector("#g-last");
+  const firstEl = wrap.querySelector("#g-first");
+  const suggEl = wrap.querySelector("#g-sugg");
+  const selEl = wrap.querySelector("#g-sel");
+  let selected = null;
+  const norm = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+  const renderSugg = () => {
+    const ql = norm(lastEl.value), qf = norm(firstEl.value);
+    if (selected || (!ql && !qf)) { suggEl.innerHTML = ""; return; }
+    const hits = people.filter(p => {
+      const l = norm(p.lastName), f = norm(p.firstName);
+      const okL = !ql || l.startsWith(ql) || l.split(/[\s-]+/).some(w => w.startsWith(ql)) || (!qf && f.startsWith(ql));
+      const okF = !qf || f.startsWith(qf) || f.split(/[\s-]+/).some(w => w.startsWith(qf));
+      return okL && okF;
+    }).slice(0, 8);
+    suggEl.innerHTML = hits.length
+      ? hits.map((p, i) => `<button type="button" class="sugg-item" data-i="${i}"><b>${esc(p.lastName)}, ${esc(p.firstName)}</b><span>${esc(p.jahreskurs || "")}</span></button>`).join("")
+      : `<div class="sugg-empty">Keine Person gefunden</div>`;
+    suggEl.querySelectorAll(".sugg-item").forEach(btn => {
+      btn.onclick = () => select(hits[+btn.dataset.i]);
+    });
+  };
+  const select = (p) => {
+    selected = p;
+    lastEl.value = p.lastName;
+    firstEl.value = p.firstName;
+    suggEl.innerHTML = "";
+    selEl.innerHTML = `Zugewiesen an <b>${esc(p.firstName)} ${esc(p.lastName)}</b> · ID ${esc(p.idPerson)}${p.jahreskurs ? ` · ${esc(p.jahreskurs)}` : ""}`;
+    selEl.hidden = false;
+  };
+  const onType = () => {
+    if (selected) { selected = null; selEl.hidden = true; }
+    renderSugg();
+  };
+  lastEl.oninput = onType;
+  firstEl.oninput = onType;
+  setTimeout(() => lastEl.focus(), 50);
   const guest = {};
   const ok = await modal({
-    title: "Gastbuchung – Daten",
+    title: "Gastbuchung – Person",
     body: wrap,
     okText: "Weiter",
-    onOk: (root) => {
-      const data = {
-        firstName: root.querySelector("#g-first").value.trim(),
-        lastName: root.querySelector("#g-last").value.trim(),
-      };
-      if (!data.firstName || !data.lastName) { toast("Bitte Vor- und Nachname ausfüllen", "error"); return false; }
-      Object.assign(guest, data, { idPerson: "", email: "", jahreskurs: "" });
+    onOk: () => {
+      if (!selected) { toast("Bitte Person aus der Liste auswählen", "error"); return false; }
+      Object.assign(guest, {
+        firstName: selected.firstName,
+        lastName: selected.lastName,
+        idPerson: selected.idPerson,
+        email: selected.email || "",
+        jahreskurs: selected.jahreskurs || "",
+      });
     },
   });
   if (!ok) return;
@@ -518,7 +556,7 @@ async function submitGuestBooking() {
   let guestPaymentType = state.paymentType;
   const confirmWrap = document.createElement("div");
   confirmWrap.innerHTML = `
-    <p class="muted" style="margin-top:0">Gast: <b>${esc(guest.firstName)} ${esc(guest.lastName)}</b></p>
+    <p class="muted" style="margin-top:0">Für: <b>${esc(guest.firstName)} ${esc(guest.lastName)}</b> · ID ${esc(guest.idPerson)}</p>
     ${items.length ? `<ul style="margin:0 0 10px; padding-left:18px; font-size:14px">
       ${items.map(i => `<li>${esc(i.group)} — ${esc(i.label)} × ${i.qty} = ${formatCHF(i.qty * i.unitPrice)}</li>`).join("")}
     </ul>` : ""}
@@ -533,7 +571,7 @@ async function submitGuestBooking() {
     <div style="display:flex; justify-content:space-between; font-weight:600; padding-top:8px; border-top:1px solid var(--border)">
       <span>Total</span><span>${formatCHF(total)}</span>
     </div>
-    <p class="muted" style="font-size:12px; margin-top:10px">Gastbuchungen können nach Bestätigung nicht mehr bearbeitet werden.</p>`;
+    <p class="muted" style="font-size:12px; margin-top:10px">Die Buchung erscheint im Konto von ${esc(guest.firstName)} ${esc(guest.lastName)}.</p>`;
   bindPaymentToggle(confirmWrap, (pt) => { guestPaymentType = pt; });
   const confirmed = await modal({ title: "Gastbuchung bestätigen", body: confirmWrap, okText: "Buchen" });
   if (!confirmed) return;
@@ -544,6 +582,7 @@ async function submitGuestBooking() {
     guest: true,
     createdAt: new Date().toISOString(),
     ...guest,
+    bookedBy: { idPerson: state.profile.idPerson, name: `${state.profile.firstName} ${state.profile.lastName}`.trim() },
     paymentType: guestPaymentType,
     items,
     plates,
@@ -552,7 +591,6 @@ async function submitGuestBooking() {
   };
   try {
     await GH.addBooking(booking, currentActor());
-    if (!session.active) try { localStorage.setItem(LS.lastGuest, JSON.stringify(guest)); } catch {}
     toast("Gastbuchung gespeichert", "success");
     state.cart = {};
     state.plates = [""];
@@ -831,6 +869,8 @@ function isOwnBooking(b) {
   if (hasFullAccess()) return true;
   if (b.deviceId && b.deviceId === state.deviceId) return true;
   if (state.profile && state.profile.idPerson && b.idPerson === state.profile.idPerson) return true;
+  // Gastbuchung: auch die Person, welche sie erfasst hat
+  if (state.profile && state.profile.idPerson && b.bookedBy && b.bookedBy.idPerson === state.profile.idPerson) return true;
   return false;
 }
 
@@ -1138,6 +1178,38 @@ function renderHome() {
   updateCamUi();
   bindListSearch();
   renderListContent();
+}
+
+// ================= Personen (für Gastbuchung) =================
+// Quelle: data/students.json (aus tools/make_qr_pdf.py) + alle Personen aus bisherigen Buchungen
+async function loadStudents() {
+  try {
+    const data = await GH.loadStudents();
+    state.students = Array.isArray(data.students) ? data.students : [];
+  } catch (e) {
+    console.warn("Personenliste konnte nicht geladen werden:", e);
+  }
+}
+
+function knownPeople() {
+  const map = new Map();
+  const add = (p) => {
+    const idPerson = String(p.idPerson || "").trim();
+    const firstName = String(p.firstName || "").trim();
+    const lastName = String(p.lastName || "").trim();
+    if (!idPerson || idPerson === ADMIN_ID || !firstName || !lastName || firstName === "–") return;
+    const key = `${idPerson}|${firstName}|${lastName}`;
+    const prev = map.get(key) || {};
+    map.set(key, {
+      idPerson, firstName, lastName,
+      email: p.email || prev.email || "",
+      jahreskurs: p.jahreskurs || prev.jahreskurs || "",
+    });
+  };
+  [...state.bookings].sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt))).forEach(add);
+  (state.students || []).forEach(add);
+  return [...map.values()].sort((a, b) =>
+    a.lastName.localeCompare(b.lastName, "de") || a.firstName.localeCompare(b.firstName, "de"));
 }
 
 // ================= Preise (änderbar durch Admin) =================

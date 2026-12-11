@@ -17,6 +17,8 @@ Buchungen werden als JSON-Datei (`data/bookings.json`) im Repository gespeichert
   Nach 30 s ohne Aktivität automatischer Logout zurück zur Übersicht.
 - **Admin-QR-Code**: Tab „Admin" mit Preisänderung (`data/prices.json`) und Export von Buchungsliste/Audit-Log.
   Admin bleibt eingeloggt (auch nach Neustart), bis der Admin-QR-Code erneut oder ein Studenten-QR-Code gezeigt wird (danach keine automatische Wieder-Anmeldung).
+- **Gastbuchung**: Person per Suche (Nach-/Vorname) aus `data/students.json` + bisherigen Buchungen auswählen;
+  die Buchung wird immer einem Konto zugewiesen. Bearbeiten dürfen die betroffene Person und die buchende Person (`bookedBy`).
 - Das Kamerabild wird nicht angezeigt, die Kamera scannt unsichtbar im Hintergrund.
 
 ## Login-QR-Codes erzeugen
