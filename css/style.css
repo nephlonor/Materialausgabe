@@ -769,3 +769,16 @@ textarea { resize: vertical; min-height: 80px; }
   margin: 0 auto;
 }
 .qr-box svg { display: block; width: 100%; height: auto; }
+
+/* Personen-Vorschläge (Gastbuchung) */
+.sugg { display: flex; flex-direction: column; gap: 4px; margin: -4px 0 8px; max-height: 260px; overflow-y: auto; }
+.sugg-item {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  text-align: left; width: 100%;
+  background: var(--bg-elev-2); color: var(--text);
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  padding: 10px 12px; font-size: 15px; cursor: pointer;
+}
+.sugg-item:hover, .sugg-item:active { border-color: var(--accent); }
+.sugg-item span { color: var(--text-dim); font-size: 12px; white-space: nowrap; }
+.sugg-empty { color: var(--text-dim); font-size: 13px; padding: 6px 2px; }

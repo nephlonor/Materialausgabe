@@ -1,0 +1,977 @@
+{
+  "students": [
+    {
+      "firstName": "Mahmud",
+      "lastName": "Abbasov",
+      "idPerson": "10251785",
+      "email": "mahmud.abbasov@students.fhnw.ch",
+      "jahreskurs": "BA 6. Sem."
+    },
+    {
+      "firstName": "Kevin",
+      "lastName": "Aebischer",
+      "idPerson": "10326920",
+      "email": "kevin.aebischer@students.fhnw.ch",
+      "jahreskurs": "BA 2. Sem."
+    },
+    {
+      "firstName": "Alex",
+      "lastName": "Albicker",
+      "idPerson": "10226573",
+      "email": "alex.albicker@students.fhnw.ch",
+      "jahreskurs": "BA 6. Sem."
+    },
+    {
+      "firstName": "Veronica",
+      "lastName": "Alessi",
+      "idPerson": "10099105",
+      "email": "veronica.alessi@students.fhnw.ch",
+      "jahreskurs": "Master Regels."
+    },
+    {
+      "firstName": "Munir",
+      "lastName": "Allarakhia",
+      "idPerson": "10274152",
+      "email": "munir.allarakhia@students.fhnw.ch",
+      "jahreskurs": "Master Regels."
+    },
+    {
+      "firstName": "Gioia",
+      "lastName": "Altherr",
+      "idPerson": "10184750",
+      "email": "gioia.altherr@students.fhnw.ch",
+      "jahreskurs": "BA 6. Sem."
+    },
+    {
+      "firstName": "Joel",
+      "lastName": "Amrhein",
+      "idPerson": "10258216",
+      "email": "joel.amrhein@students.fhnw.ch",
+      "jahreskurs": "BA 6. Sem."
+    },
+    {
+      "firstName": "Efe",
+      "lastName": "Arslan",
+      "idPerson": "10344253",
+      "email": "efe.arslan@students.fhnw.ch",
+      "jahreskurs": "BA 2. Sem."
+    },
+    {
+      "firstName": "Isabela",
+      "lastName": "Avila Silva",
+      "idPerson": "10355898",
+      "email": "isabela.avilasilva@students.fhnw.ch",
+      "jahreskurs": "Master Regels."
+    },
+    {
+      "firstName": "Lena",
+      "lastName": "Bader",
+      "idPerson": "10294774",
+      "email": "lena.bader@students.fhnw.ch",
+      "jahreskurs": "BA 4. Sem."
+    },
+    {
+      "firstName": "Noah",
+      "lastName": "Bartholomäus",
+      "idPerson": "10248268",
+      "email": "noah.bartholomaeus@students.fhnw.ch",
+      "jahreskurs": "BA 6. Sem."
+    },
+    {
+      "firstName": "Sophie",
+      "lastName": "Bernhard",
+      "idPerson": "10297297",
+      "email": "sophie.bernhard@students.fhnw.ch",
+      "jahreskurs": "BA 4. Sem."
+    },
+    {
+      "firstName": "Lara",
+      "lastName": "Binder",
+      "idPerson": "10248747",
+      "email": "lara.binder@students.fhnw.ch",
+      "jahreskurs": "BA 6. Sem."
+    },
+    {
+      "firstName": "Antonio",
+      "lastName": "Bisicchia",
+      "idPerson": "10286817",
+      "email": "antonio.bisicchia@students.fhnw.ch",
+      "jahreskurs": "BA 4. Sem."
+    },
+    {
+      "firstName": "Jonas",
+      "lastName": "Blank",
+      "idPerson": "10255735",
+      "email": "jonas.blank@students.fhnw.ch",
+      "jahreskurs": "BA 6. Sem."
+    },
+    {
+      "firstName": "Svenja",
+      "lastName": "Borer",
+      "idPerson": "10323448",
+      "email": "svenja.borer1@students.fhnw.ch",
+      "jahreskurs": "BA 2. Sem."
+    },
+    {
+      "firstName": "Micha Sileno",
+      "lastName": "Boxler",
+      "idPerson": "10337706",
+      "email": "micha.boxler@students.fhnw.ch",
+      "jahreskurs": "BA 2. Sem."
+    },
+    {
+      "firstName": "Leonardo",
+      "lastName": "Brunetti",
+      "idPerson": "10321674",
+      "email": "leonardo.brunetti@students.fhnw.ch",
+      "jahreskurs": "BA 2. Sem."
+    },
+    {
+      "firstName": "Levin",
+      "lastName": "Brunner",
+      "idPerson": "10263131",
+      "email": "levin.brunner@students.fhnw.ch",
+      "jahreskurs": "BA 6. Sem."
+    },
+    {
+      "firstName": "Sophie Linda",
+      "lastName": "Burger",
+      "idPerson": "10302919",
+      "email": "sophie.burger@students.fhnw.ch",
+      "jahreskurs": "BA 2. Sem."
+    },
+    {
+      "firstName": "Michael",
+      "lastName": "Burggraf",
+      "idPerson": "10301902",
+      "email": "michael.burggraf@students.fhnw.ch",
+      "jahreskurs": "BA 4. Sem."
+    },
+    {
+      "firstName": "Sophie Helena",
+      "lastName": "Bächli",
+      "idPerson": "10265910",
+      "email": "sophie.baechli@students.fhnw.ch",
+      "jahreskurs": "BA 6. Sem."
+    },
+    {
+      "firstName": "Solène",
+      "lastName": "Béné",
+      "idPerson": "10314654",
+      "email": "solene.bene@students.fhnw.ch",
+      "jahreskurs": "Master-Thesis"
+    },
+    {
+      "firstName": "Simon",
+      "lastName": "Bösch",
+      "idPerson": "10314980",
+      "email": "simon.boesch@students.fhnw.ch",
+      "jahreskurs": "BA 2. Sem."
+    },
+    {
+      "firstName": "Lucia",
+      "lastName": "Canabal Korencan",
+      "idPerson": "10330307",
+      "email": "lucia.canabalkorencan@students.fhnw.ch",
+      "jahreskurs": "BA 2. Sem."
+    },
+    {
+      "firstName": "Malena",
+      "lastName": "Canabal Korencan",
+      "idPerson": "10289891",
+      "email": "malena.canabalkorencan@students.fhnw.ch",
+      "jahreskurs": "BA 4. Sem."
+    },
+    {
+      "firstName": "Luzian",
+      "lastName": "Choffat",
+      "idPerson": "10053053",
+      "email": "luzian.choffat@students.fhnw.ch",
+      "jahreskurs": "BA 4. Sem."
+    },
+    {
+      "firstName": "Nikita",
+      "lastName": "Chu",
+      "idPerson": "10338034",
+      "email": "nikita.chu@students.fhnw.ch",
+      "jahreskurs": "BA 2. Sem."
+    },
+    {
+      "firstName": "Nikita",
+      "lastName": "Chu",
+      "idPerson": "10338952",
+      "email": "mirta.grueter@students.fhnw.ch",
+      "jahreskurs": "BA 2. Sem."
+    },
+    {
+      "firstName": "Susanna",
+      "lastName": "Cirillo",
+      "idPerson": "10323732",
+      "email": "susanna.cirillo@students.fhnw.ch",
+      "jahreskurs": "BA 2. Sem."
+    },
+    {
+      "firstName": "Luca",
+      "lastName": "Crivaro",
+      "idPerson": "10344900",
+      "email": "luca.crivaro@students.fhnw.ch",
+      "jahreskurs": "BA 2. Sem."
+    },
+    {
+      "firstName": "Seyla Sesarina",
+      "lastName": "Demir",
+      "idPerson": "10331892",
+      "email": "seyla.demir@students.fhnw.ch",
+      "jahreskurs": "BA 2. Sem."
+    },
+    {
+      "firstName": "Jessica",
+      "lastName": "Denz",
+      "idPerson": "10256093",
+      "email": "jessica.denz@students.fhnw.ch",
+      "jahreskurs": "BA 6. Sem."
+    },
+    {
+      "firstName": "William",
+      "lastName": "Devries",
+      "idPerson": "10357491",
+      "email": "william.devries@students.fhnw.ch",
+      "jahreskurs": "Master Regels."
+    },
+    {
+      "firstName": "Nika",
+      "lastName": "Domljanovic Dogan",
+      "idPerson": "10299679",
+      "email": "nika.domljanovicdogan@students.fhnw.ch",
+      "jahreskurs": "BA 2. Sem."
+    },
+    {
+      "firstName": "Julia",
+      "lastName": "Eberwein",
+      "idPerson": "10280128",
+      "email": "julia.eberwein@students.fhnw.ch",
+      "jahreskurs": "BA 4. Sem."
+    },
+    {
+      "firstName": "Silvio",
+      "lastName": "Esposito",
+      "idPerson": "10260597",
+      "email": "silvio.esposito@students.fhnw.ch",
+      "jahreskurs": "BA 4. Sem."
+    },
+    {
+      "firstName": "Jaël Annik",
+      "lastName": "Faedi",
+      "idPerson": "10237823",
+      "email": "jael.faedi@students.fhnw.ch",
+      "jahreskurs": "BA 4. Sem."
+    },
+    {
+      "firstName": "Martyna",
+      "lastName": "Fijalkowska",
+      "idPerson": "10350675",
+      "email": "martyna.fijalkowska@students.fhnw.ch",
+      "jahreskurs": "Master Regels."
+    },
+    {
+      "firstName": "Adrien Jean",
+      "lastName": "Froidevaux",
+      "idPerson": "10327694",
+      "email": "adrien.froidevaux@students.fhnw.ch",
+      "jahreskurs": "BA 2. Sem."
+    },
+    {
+      "firstName": "Tim Victor",
+      "lastName": "Förster",
+      "idPerson": "10346122",
+      "email": "timvictor.foerster@students.fhnw.ch",
+      "jahreskurs": "BA 2. Sem."
+    },
+    {
+      "firstName": "Gabriel Fridolin",
+      "lastName": "Germann",
+      "idPerson": "10249039",
+      "email": "gabriel.germann@students.fhnw.ch",
+      "jahreskurs": "BA 4. Sem."
+    },
+    {
+      "firstName": "Raphael",
+      "lastName": "Gillet",
+      "idPerson": "10373144",
+      "email": "raphael.gillet@students.fhnw.ch",
+      "jahreskurs": "Master Regels."
+    },
+    {
+      "firstName": "Tina",
+      "lastName": "Gisin",
+      "idPerson": "10332666",
+      "email": "tina.gisin@students.fhnw.ch",
+      "jahreskurs": "BA 2. Sem."
+    },
+    {
+      "firstName": "Olivia Anna",
+      "lastName": "Gnehm",
+      "idPerson": "10273838",
+      "email": "olivia.gnehm@students.fhnw.ch",
+      "jahreskurs": "BA 6. Sem."
+    },
+    {
+      "firstName": "Noé",
+      "lastName": "González Gómez",
+      "idPerson": "10311582",
+      "email": "noe.gonzalezgomez@students.fhnw.ch",
+      "jahreskurs": "Master-Thesis"
+    },
+    {
+      "firstName": "Sebastian Noa",
+      "lastName": "Graf",
+      "idPerson": "10294192",
+      "email": "sebastian.graf@students.fhnw.ch",
+      "jahreskurs": "BA 4. Sem."
+    },
+    {
+      "firstName": "Arnault Sebastian Paul",
+      "lastName": "Graftiaux",
+      "idPerson": "10252590",
+      "email": "arnault.graftiaux@students.fhnw.ch",
+      "jahreskurs": "BA 6. Sem."
+    },
+    {
+      "firstName": "Janina Lara",
+      "lastName": "Grunder",
+      "idPerson": "10325494",
+      "email": "janina.grunder@students.fhnw.ch",
+      "jahreskurs": "BA 2. Sem."
+    },
+    {
+      "firstName": "Leonardo Louis",
+      "lastName": "Gröflin",
+      "idPerson": "10224235",
+      "email": "leonardo.groeflin@students.fhnw.ch",
+      "jahreskurs": "BA 6. Sem."
+    },
+    {
+      "firstName": "Mirta",
+      "lastName": "Grüter",
+      "idPerson": "10338952",
+      "email": "mirta.grueter@students.fhnw.ch",
+      "jahreskurs": "BA 2. Sem."
+    },
+    {
+      "firstName": "Lena Ida",
+      "lastName": "Gugler",
+      "idPerson": "10253216",
+      "email": "lena.gugler@students.fhnw.ch",
+      "jahreskurs": "BA 6. Sem."
+    },
+    {
+      "firstName": "Fanny",
+      "lastName": "Gunti",
+      "idPerson": "10294309",
+      "email": "fanny.gunti@students.fhnw.ch",
+      "jahreskurs": "BA 4. Sem."
+    },
+    {
+      "firstName": "Auréane Aude Eléa",
+      "lastName": "Gurtner",
+      "idPerson": "10264128",
+      "email": "aureane.gurtner@students.fhnw.ch",
+      "jahreskurs": "BA 4. Sem."
+    },
+    {
+      "firstName": "Marion",
+      "lastName": "Hass",
+      "idPerson": "10348193",
+      "email": "marion.hass@students.fhnw.ch",
+      "jahreskurs": "Master Regels."
+    },
+    {
+      "firstName": "Lena Nicole",
+      "lastName": "Heck",
+      "idPerson": "10332559",
+      "email": "lena.heck@students.fhnw.ch",
+      "jahreskurs": "BA 2. Sem."
+    },
+    {
+      "firstName": "Samantha Allison",
+      "lastName": "Helfer",
+      "idPerson": "10329278",
+      "email": "samantha.helfer@students.fhnw.ch",
+      "jahreskurs": "BA 2. Sem."
+    },
+    {
+      "firstName": "Florian Lukas Alexander",
+      "lastName": "Hintze",
+      "idPerson": "10045635",
+      "email": "florian.hintze@students.fhnw.ch",
+      "jahreskurs": "BA 6. Sem."
+    },
+    {
+      "firstName": "Lou",
+      "lastName": "Holtmeier",
+      "idPerson": "10332206",
+      "email": "lou.holtmeier@students.fhnw.ch",
+      "jahreskurs": "BA 2. Sem."
+    },
+    {
+      "firstName": "Nico Ramon",
+      "lastName": "Holzer",
+      "idPerson": "10354756",
+      "email": "nico.holzer@students.fhnw.ch",
+      "jahreskurs": "BA 2. Sem."
+    },
+    {
+      "firstName": "Alexander Manuel",
+      "lastName": "Horvath",
+      "idPerson": "10293541",
+      "email": "alexander.horvath@students.fhnw.ch",
+      "jahreskurs": "BA 4. Sem."
+    },
+    {
+      "firstName": "Nils Lukas",
+      "lastName": "Huscke",
+      "idPerson": "10195285",
+      "email": "nils.huscke@students.fhnw.ch",
+      "jahreskurs": "Master-Thesis"
+    },
+    {
+      "firstName": "Samuel",
+      "lastName": "Husistein",
+      "idPerson": "10278511",
+      "email": "samuel.husistein@students.fhnw.ch",
+      "jahreskurs": "BA 6. Sem."
+    },
+    {
+      "firstName": "Lea Romana",
+      "lastName": "Hüsler",
+      "idPerson": "10259152",
+      "email": "lea.huesler@students.fhnw.ch",
+      "jahreskurs": "BA 6. Sem."
+    },
+    {
+      "firstName": "Clara",
+      "lastName": "Ibach",
+      "idPerson": "10177806",
+      "email": "clara.ibach@students.fhnw.ch",
+      "jahreskurs": "BA 4. Sem."
+    },
+    {
+      "firstName": "David",
+      "lastName": "Jakob",
+      "idPerson": "10307671",
+      "email": "david.jakob@students.fhnw.ch",
+      "jahreskurs": "Master-Thesis"
+    },
+    {
+      "firstName": "Stéphanie",
+      "lastName": "Joos",
+      "idPerson": "10321676",
+      "email": "stephanie.joos@students.fhnw.ch",
+      "jahreskurs": "BA 2. Sem."
+    },
+    {
+      "firstName": "Michelle Samantha",
+      "lastName": "Jäggi",
+      "idPerson": "10306311",
+      "email": "michelle.jaeggi@students.fhnw.ch",
+      "jahreskurs": "BA 4. Sem."
+    },
+    {
+      "firstName": "Gözde",
+      "lastName": "Kaya",
+      "idPerson": "10267229",
+      "email": "goezde.kaya@students.fhnw.ch",
+      "jahreskurs": "BA 6. Sem."
+    },
+    {
+      "firstName": "Crispin",
+      "lastName": "Keist",
+      "idPerson": "10255639",
+      "email": "crispin.keist@students.fhnw.ch",
+      "jahreskurs": "BA 6. Sem."
+    },
+    {
+      "firstName": "Laura",
+      "lastName": "Kirner",
+      "idPerson": "10352535",
+      "email": "laura.kirner@students.fhnw.ch",
+      "jahreskurs": "Master Regels."
+    },
+    {
+      "firstName": "David",
+      "lastName": "Klauz",
+      "idPerson": "10333011",
+      "email": "david.klauz@students.fhnw.ch",
+      "jahreskurs": "BA 2. Sem."
+    },
+    {
+      "firstName": "Flurina",
+      "lastName": "Kleiber",
+      "idPerson": "10323455",
+      "email": "flurina.kleiber@students.fhnw.ch",
+      "jahreskurs": "BA 2. Sem."
+    },
+    {
+      "firstName": "Gian",
+      "lastName": "Kocher",
+      "idPerson": "10198255",
+      "email": "gian.kocher@students.fhnw.ch",
+      "jahreskurs": "BA 4. Sem."
+    },
+    {
+      "firstName": "Bettina Julia",
+      "lastName": "Krack",
+      "idPerson": "10320983",
+      "email": "bettina.krack@students.fhnw.ch",
+      "jahreskurs": "BA 2. Sem."
+    },
+    {
+      "firstName": "Anita",
+      "lastName": "Krause",
+      "idPerson": "10351226",
+      "email": "anita.krause@students.fhnw.ch",
+      "jahreskurs": "Master Regels."
+    },
+    {
+      "firstName": "Max",
+      "lastName": "Kresse",
+      "idPerson": "10308764",
+      "email": "max.kresse@students.fhnw.ch",
+      "jahreskurs": "Master-Thesis"
+    },
+    {
+      "firstName": "Noah",
+      "lastName": "König",
+      "idPerson": "10293767",
+      "email": "noah.koenig@students.fhnw.ch",
+      "jahreskurs": "BA 4. Sem."
+    },
+    {
+      "firstName": "Lennart Levi",
+      "lastName": "Lang",
+      "idPerson": "10174238",
+      "email": "lennart.lang@students.fhnw.ch",
+      "jahreskurs": "Master-Thesis"
+    },
+    {
+      "firstName": "Camilla Alice",
+      "lastName": "Marcoli",
+      "idPerson": "10231489",
+      "email": "camilla.marcoli@students.fhnw.ch",
+      "jahreskurs": "Master Regels."
+    },
+    {
+      "firstName": "Lara",
+      "lastName": "Marlétaz",
+      "idPerson": "10295449",
+      "email": "lara.marletaz@students.fhnw.ch",
+      "jahreskurs": "BA 4. Sem."
+    },
+    {
+      "firstName": "Esther",
+      "lastName": "Maul",
+      "idPerson": "10255707",
+      "email": "esther.maul@students.fhnw.ch",
+      "jahreskurs": "BA 6. Sem."
+    },
+    {
+      "firstName": "Christina",
+      "lastName": "Meder",
+      "idPerson": "10248748",
+      "email": "christina.meder@students.fhnw.ch",
+      "jahreskurs": "BA 6. Sem."
+    },
+    {
+      "firstName": "Andrin",
+      "lastName": "Meier",
+      "idPerson": "10311989",
+      "email": "andrin.meier@students.fhnw.ch",
+      "jahreskurs": "BA 4. Sem."
+    },
+    {
+      "firstName": "Maryna",
+      "lastName": "Metsger",
+      "idPerson": "10354840",
+      "email": "maryna.metsger@students.fhnw.ch",
+      "jahreskurs": "Master Regels."
+    },
+    {
+      "firstName": "Laila",
+      "lastName": "Miarelli",
+      "idPerson": "10256383",
+      "email": "laila.miarelli@students.fhnw.ch",
+      "jahreskurs": "BA 6. Sem."
+    },
+    {
+      "firstName": "Anne Julie",
+      "lastName": "Mikosch",
+      "idPerson": "10308715",
+      "email": "anne.mikosch@students.fhnw.ch",
+      "jahreskurs": "BA 4. Sem."
+    },
+    {
+      "firstName": "Janic Elia",
+      "lastName": "Mikosch",
+      "idPerson": "10355914",
+      "email": "janicelia.mikosch@students.fhnw.ch",
+      "jahreskurs": "Master Regels."
+    },
+    {
+      "firstName": "Lars",
+      "lastName": "Model",
+      "idPerson": "10269941",
+      "email": "lars.model@students.fhnw.ch",
+      "jahreskurs": "BA 6. Sem."
+    },
+    {
+      "firstName": "Somiah",
+      "lastName": "Mohammadi",
+      "idPerson": "10289337",
+      "email": "somiah.mohammadi@students.fhnw.ch",
+      "jahreskurs": "Master Regels."
+    },
+    {
+      "firstName": "Claude",
+      "lastName": "Müller",
+      "idPerson": "10335934",
+      "email": "claude.mueller@students.fhnw.ch",
+      "jahreskurs": "BA 2. Sem."
+    },
+    {
+      "firstName": "Emilia",
+      "lastName": "Nisius",
+      "idPerson": "10305626",
+      "email": "emilia.nisius@students.fhnw.ch",
+      "jahreskurs": "BA 2. Sem."
+    },
+    {
+      "firstName": "Ndey Iris",
+      "lastName": "Njie Sillah",
+      "idPerson": "10294102",
+      "email": "ndey.njiesillah@students.fhnw.ch",
+      "jahreskurs": "BA 4. Sem."
+    },
+    {
+      "firstName": "Fabian",
+      "lastName": "Nützi",
+      "idPerson": "10243883",
+      "email": "fabian.nuetzi@students.fhnw.ch",
+      "jahreskurs": "BA 6. Sem."
+    },
+    {
+      "firstName": "Beatriz",
+      "lastName": "Oliveira Mourão",
+      "idPerson": "10256962",
+      "email": "beatriz.oliveiramourao@students.fhnw.ch",
+      "jahreskurs": "BA 6. Sem."
+    },
+    {
+      "firstName": "Noel Milan Reiner",
+      "lastName": "Packeiser",
+      "idPerson": "10240242",
+      "email": "noel.packeiser@students.fhnw.ch",
+      "jahreskurs": "Master-Thesis"
+    },
+    {
+      "firstName": "Viktoriia",
+      "lastName": "Paegle",
+      "idPerson": "10343995",
+      "email": "viktoriia.paegle@students.fhnw.ch",
+      "jahreskurs": "Master Regels."
+    },
+    {
+      "firstName": "Dominic",
+      "lastName": "Plattner",
+      "idPerson": "10293261",
+      "email": "dominic.plattner@students.fhnw.ch",
+      "jahreskurs": "BA 4. Sem."
+    },
+    {
+      "firstName": "Louis",
+      "lastName": "Probst",
+      "idPerson": "10248752",
+      "email": "louis.probst@students.fhnw.ch",
+      "jahreskurs": "BA 6. Sem."
+    },
+    {
+      "firstName": "Agnesa",
+      "lastName": "Ramadani",
+      "idPerson": "10286836",
+      "email": "agnesa.ramadani@students.fhnw.ch",
+      "jahreskurs": "BA 4. Sem."
+    },
+    {
+      "firstName": "Raphael",
+      "lastName": "Reist",
+      "idPerson": "10371478",
+      "email": "raphael.reist@students.fhnw.ch",
+      "jahreskurs": "Master Regels."
+    },
+    {
+      "firstName": "Hannah Flora",
+      "lastName": "Reul",
+      "idPerson": "10295331",
+      "email": "hannah.reul@students.fhnw.ch",
+      "jahreskurs": "Master-Thesis"
+    },
+    {
+      "firstName": "Eliza Johanna",
+      "lastName": "Rührig",
+      "idPerson": "10296026",
+      "email": "eliza.ruehrig@students.fhnw.ch",
+      "jahreskurs": "Master-Thesis"
+    },
+    {
+      "firstName": "Panatda Jenny",
+      "lastName": "Schenk",
+      "idPerson": "10336825",
+      "email": "panatda.schenk@students.fhnw.ch",
+      "jahreskurs": "BA 2. Sem."
+    },
+    {
+      "firstName": "Max",
+      "lastName": "Schmid",
+      "idPerson": "10311534",
+      "email": "max.schmid@students.fhnw.ch",
+      "jahreskurs": "BA 4. Sem."
+    },
+    {
+      "firstName": "Olivia",
+      "lastName": "Schmidt",
+      "idPerson": "10313442",
+      "email": "olivia.schmidt@students.fhnw.ch",
+      "jahreskurs": "Master Regels."
+    },
+    {
+      "firstName": "Roman Simon",
+      "lastName": "Schmutz",
+      "idPerson": "10236747",
+      "email": "roman.schmutz@students.fhnw.ch",
+      "jahreskurs": "BA 6. Sem."
+    },
+    {
+      "firstName": "Selina Noemie",
+      "lastName": "Schnell",
+      "idPerson": "10321654",
+      "email": "selina.schnell@students.fhnw.ch",
+      "jahreskurs": "BA 2. Sem."
+    },
+    {
+      "firstName": "Alexander",
+      "lastName": "Scholz",
+      "idPerson": "10286840",
+      "email": "alexander.scholz@students.fhnw.ch",
+      "jahreskurs": "BA 2. Sem."
+    },
+    {
+      "firstName": "David",
+      "lastName": "Schori",
+      "idPerson": "10325477",
+      "email": "david.schori@students.fhnw.ch",
+      "jahreskurs": "BA 2. Sem."
+    },
+    {
+      "firstName": "Céline",
+      "lastName": "Schriber",
+      "idPerson": "10292457",
+      "email": "celine.schriber@students.fhnw.ch",
+      "jahreskurs": "BA 4. Sem."
+    },
+    {
+      "firstName": "Timo",
+      "lastName": "Schwendimann",
+      "idPerson": "10266907",
+      "email": "timo.schwendimann@students.fhnw.ch",
+      "jahreskurs": "BA 6. Sem."
+    },
+    {
+      "firstName": "Karla",
+      "lastName": "Schätzle",
+      "idPerson": "10314450",
+      "email": "karla.schaetzle@students.fhnw.ch",
+      "jahreskurs": "Master Regels."
+    },
+    {
+      "firstName": "Aylin",
+      "lastName": "Sirin",
+      "idPerson": "10274924",
+      "email": "aylin.sirin@students.fhnw.ch",
+      "jahreskurs": "BA 4. Sem."
+    },
+    {
+      "firstName": "Elio Luis",
+      "lastName": "Spaar",
+      "idPerson": "10343111",
+      "email": "elio.spaar@students.fhnw.ch",
+      "jahreskurs": "BA 2. Sem."
+    },
+    {
+      "firstName": "Maximus",
+      "lastName": "Stoffel",
+      "idPerson": "10207820",
+      "email": "maximus.stoffel@students.fhnw.ch",
+      "jahreskurs": "Master Regels."
+    },
+    {
+      "firstName": "Sara",
+      "lastName": "Stutz",
+      "idPerson": "10263899",
+      "email": "sara.stutz@students.fhnw.ch",
+      "jahreskurs": "BA 6. Sem."
+    },
+    {
+      "firstName": "Thusan",
+      "lastName": "Sukumaran",
+      "idPerson": "10349376",
+      "email": "thusan.sukumaran@students.fhnw.ch",
+      "jahreskurs": "BA 2. Sem."
+    },
+    {
+      "firstName": "Lukas Nils",
+      "lastName": "Tanner",
+      "idPerson": "10296913",
+      "email": "lukas.tanner@students.fhnw.ch",
+      "jahreskurs": "BA 4. Sem."
+    },
+    {
+      "firstName": "Ajla",
+      "lastName": "Terzic",
+      "idPerson": "10251652",
+      "email": "ajla.terzic@students.fhnw.ch",
+      "jahreskurs": "BA 6. Sem."
+    },
+    {
+      "firstName": "Thaarugan",
+      "lastName": "Tharmaraja",
+      "idPerson": "10296639",
+      "email": "thaarugan.tharmaraja@students.fhnw.ch",
+      "jahreskurs": "BA 4. Sem."
+    },
+    {
+      "firstName": "Laurent Alexander",
+      "lastName": "Theurillat",
+      "idPerson": "10338397",
+      "email": "laurent.theurillat@students.fhnw.ch",
+      "jahreskurs": "BA 2. Sem."
+    },
+    {
+      "firstName": "Sylvain",
+      "lastName": "Thommen",
+      "idPerson": "10342278",
+      "email": "sylvain.thommen@students.fhnw.ch",
+      "jahreskurs": "BA 2. Sem."
+    },
+    {
+      "firstName": "Ladina Samira",
+      "lastName": "Thurnherr",
+      "idPerson": "10145801",
+      "email": "ladina.thurnherr@students.fhnw.ch",
+      "jahreskurs": "Master-Thesis"
+    },
+    {
+      "firstName": "Loreta",
+      "lastName": "Trupi",
+      "idPerson": "10334013",
+      "email": "loreta.trupi@students.fhnw.ch",
+      "jahreskurs": "BA 2. Sem."
+    },
+    {
+      "firstName": "Raoul Livio",
+      "lastName": "Trüeb",
+      "idPerson": "10329844",
+      "email": "raoul.trueeb@students.fhnw.ch",
+      "jahreskurs": "BA 2. Sem."
+    },
+    {
+      "firstName": "Baptiste",
+      "lastName": "Vaucher",
+      "idPerson": "10298678",
+      "email": "baptiste.vaucher@students.fhnw.ch",
+      "jahreskurs": "Master-Thesis"
+    },
+    {
+      "firstName": "Luisa",
+      "lastName": "Vogelbacher",
+      "idPerson": "10273905",
+      "email": "luisa.vogelbacher@students.fhnw.ch",
+      "jahreskurs": "BA 6. Sem."
+    },
+    {
+      "firstName": "David Andreas",
+      "lastName": "Vranesic",
+      "idPerson": "10314877",
+      "email": "david.vranesic@students.fhnw.ch",
+      "jahreskurs": "BA 2. Sem."
+    },
+    {
+      "firstName": "Jean Howard",
+      "lastName": "Waeber",
+      "idPerson": "10312035",
+      "email": "jean.waeber@students.fhnw.ch",
+      "jahreskurs": "Master-Thesis"
+    },
+    {
+      "firstName": "Yves Matthieu",
+      "lastName": "Walker",
+      "idPerson": "10343818",
+      "email": "yves.walker1@students.fhnw.ch",
+      "jahreskurs": "BA 2. Sem."
+    },
+    {
+      "firstName": "David Marc",
+      "lastName": "Wetzel",
+      "idPerson": "10296944",
+      "email": "david.wetzel@students.fhnw.ch",
+      "jahreskurs": "BA 4. Sem."
+    },
+    {
+      "firstName": "Dorian Oliver Hans",
+      "lastName": "Weyl",
+      "idPerson": "10272896",
+      "email": "dorian.weyl@students.fhnw.ch",
+      "jahreskurs": "BA 6. Sem."
+    },
+    {
+      "firstName": "Melody",
+      "lastName": "Widmer",
+      "idPerson": "10332306",
+      "email": "melody.widmer@students.fhnw.ch",
+      "jahreskurs": "BA 2. Sem."
+    },
+    {
+      "firstName": "Marek",
+      "lastName": "Wolf",
+      "idPerson": "10259321",
+      "email": "marek.wolf@students.fhnw.ch",
+      "jahreskurs": "BA 2. Sem."
+    },
+    {
+      "firstName": "Sebastian Santiago",
+      "lastName": "Wróblewski",
+      "idPerson": "10269787",
+      "email": "sebastian.wroblewski@students.fhnw.ch",
+      "jahreskurs": "BA 6. Sem."
+    },
+    {
+      "firstName": "Fabrice Jerôme",
+      "lastName": "Zaugg",
+      "idPerson": "10263282",
+      "email": "fabrice.zaugg@students.fhnw.ch",
+      "jahreskurs": "BA 6. Sem."
+    },
+    {
+      "firstName": "Vincenzo",
+      "lastName": "Zuccarello",
+      "idPerson": "10339556",
+      "email": "vincenzo.zuccarello@students.fhnw.ch",
+      "jahreskurs": "BA 2. Sem."
+    },
+    {
+      "firstName": "Hevi Arife",
+      "lastName": "Öcal",
+      "idPerson": "10293041",
+      "email": "hevi.oecal@students.fhnw.ch",
+      "jahreskurs": "BA 4. Sem."
+    }
+  ]
+}

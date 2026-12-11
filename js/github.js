@@ -151,7 +151,8 @@ const GH = {
       const i = data.bookings.findIndex(b => b.id === bookingId);
       if (i === -1) throw new Error("Buchung nicht gefunden");
       const b = data.bookings[i];
-      const allowed = b.deviceId === deviceId || (idPerson && b.idPerson === idPerson) || String(idPerson).trim() === "3388";
+      const allowed = b.deviceId === deviceId || (idPerson && b.idPerson === idPerson) ||
+        (idPerson && b.bookedBy && b.bookedBy.idPerson === idPerson) || String(idPerson).trim() === "3388";
       if (!allowed) throw new Error("Keine Berechtigung");
       before = JSON.parse(JSON.stringify(b));
       data.bookings[i] = { ...b, ...patch, updatedAt: new Date().toISOString() };
@@ -175,7 +176,8 @@ const GH = {
       const i = data.bookings.findIndex(b => b.id === bookingId);
       if (i === -1) throw new Error("Buchung nicht gefunden");
       const b = data.bookings[i];
-      const allowed = b.deviceId === deviceId || (idPerson && b.idPerson === idPerson) || String(idPerson).trim() === "3388";
+      const allowed = b.deviceId === deviceId || (idPerson && b.idPerson === idPerson) ||
+        (idPerson && b.bookedBy && b.bookedBy.idPerson === idPerson) || String(idPerson).trim() === "3388";
       if (!allowed) throw new Error("Keine Berechtigung");
       removed = JSON.parse(JSON.stringify(b));
       data.bookings.splice(i, 1);
@@ -263,4 +265,18 @@ GH.savePrices = async function (prices, actor) {
     actor: actor || null,
     before, after: prices,
   });
+};
+
+// Personenliste (Konten mit QR-Code) in data/students.json: { students: [{ firstName, lastName, idPerson, email, jahreskurs }] }
+GH.studentsPath = "data/students.json";
+GH.loadStudents = async function () {
+  if (this.hasToken()) {
+    const { data } = await this._apiGetPath(this.studentsPath, { students: [] });
+    return data;
+  }
+  const url = `https://raw.githubusercontent.com/${this.owner}/${this.repo}/${this.branch}/${this.studentsPath}?t=${Date.now()}`;
+  const res = await fetch(url, { cache: "no-store" });
+  if (res.status === 404) return { students: [] };
+  if (!res.ok) throw new Error(`Personenliste laden fehlgeschlagen (${res.status})`);
+  return await res.json();
 };
