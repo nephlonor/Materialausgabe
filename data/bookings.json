@@ -7999,11 +7999,11 @@
           "label": "1.5 mm",
           "group": "GK / Graukarton (80 × 55 cm)",
           "unitPrice": 1.8,
-          "qty": 3
+          "qty": 2
         }
       ],
       "plates": [],
-      "total": 6.9,
+      "total": 5.1,
       "notes": [
         {
           "id": "mxj3ibo4wd6ins",
@@ -8012,7 +8012,8 @@
           "authorDeviceId": "qr:10226573",
           "createdAt": "2026-12-11T14:42:58.324Z"
         }
-      ]
+      ],
+      "updatedAt": "2026-12-11T14:43:11.437Z"
     },
     {
       "id": "mxj3enar5stcf7",
