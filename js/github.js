@@ -252,18 +252,18 @@ GH.loadPrices = async function () {
   if (!res.ok) throw new Error(`Preise laden fehlgeschlagen (${res.status})`);
   return await res.json();
 };
-GH.savePrices = async function (prices, actor) {
+GH.savePrices = async function (prices, actor, mdf) {
   let before = null;
   await this._withRetryPath(this.pricesPath, { prices: {} }, (data) => {
-    before = JSON.parse(JSON.stringify(data.prices || {}));
-    return { prices, updatedAt: new Date().toISOString() };
+    before = JSON.parse(JSON.stringify({ prices: data.prices || {}, mdf: data.mdf || null }));
+    return { prices, mdf: mdf || data.mdf || null, updatedAt: new Date().toISOString() };
   }, "Preise angepasst");
   await this._writeAudit({
     id: this._auditId(),
     timestamp: new Date().toISOString(),
     action: "prices",
     actor: actor || null,
-    before, after: prices,
+    before, after: { prices, mdf: mdf || null },
   });
 };
 

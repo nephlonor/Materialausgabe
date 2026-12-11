@@ -5,6 +5,7 @@ const state = {
   view: "book",         // home | book | list | edit
   cart: {},             // { materialId: qty }
   plates: [""],         // Platten Zuschnitte (Freitext-Liste)
+  mdf: [],              // MDF nach Fläche: [{ t: Stärke mm, l: Länge cm, w: Breite cm }]
   paymentType: "privat",// "privat" | "institut"
   bookings: [],         // alle Buchungen vom Server
   students: [],         // Personenliste (data/students.json)
@@ -280,6 +281,52 @@ async function exportBookingList() {
 }
 window.exportBookingList = exportBookingList;
 
+// Excel-taugliche CSV (Semikolon, UTF-8 mit BOM), eine Zeile pro Position
+async function exportBookingCsv() {
+  try {
+    const data = await GH.loadAll();
+    const bookings = [...(data.bookings || [])].sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)));
+    const cell = (v) => {
+      const t = String(v ?? "");
+      return /[;"\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
+    };
+    const money = (n) => Number(n || 0).toFixed(2);
+    const head = ["Datum", "Buchungs-ID", "Nachname", "Vorname", "ID-Person", "E-Mail", "Jahreskurs",
+      "Gastbuchung", "Gastbuchung erfasst von", "Erfasst von ID", "Bezahlt durch",
+      "Material", "Position", "Menge", "Einzelpreis", "Betrag", "Buchung total", "Zuschnitte", "Notizen"];
+    const rows = [head];
+    for (const b of bookings) {
+      const base = [
+        b.createdAt ? new Date(b.createdAt).toLocaleString("de-CH") : "", b.id, b.lastName, b.firstName, b.idPerson,
+        b.email, b.jahreskurs, b.guest ? "ja" : "", b.guest ? ((b.bookedBy && b.bookedBy.name) || "unbekannt") : "",
+        (b.bookedBy && b.bookedBy.idPerson) || "", PAYMENT_LABEL[b.paymentType] || b.paymentType || "",
+      ];
+      const tail = [money(b.total), (b.plates || []).filter(Boolean).join(" | "),
+        (b.notes || []).map(n => n.text).filter(Boolean).join(" | ")];
+      const items = Array.isArray(b.items) && b.items.length ? b.items : [null];
+      for (const it of items) {
+        rows.push([...base,
+          it ? it.group : "", it ? it.label : "", it ? it.qty : "", it ? money(it.unitPrice) : "",
+          it ? money(it.qty * it.unitPrice) : "", ...tail]);
+      }
+    }
+    const csv = "\ufeff" + rows.map(r => r.map(cell).join(";")).join("\r\n");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `buchungsliste-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-")}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast(`${bookings.length} Buchungen exportiert`, "success");
+  } catch (e) {
+    console.error(e);
+    toast("Export fehlgeschlagen: " + e.message, "error");
+  }
+}
+window.exportBookingCsv = exportBookingCsv;
+
 function ensureDeviceId() {
   if (state.deviceId) return;
   const id = (crypto.randomUUID && crypto.randomUUID()) ||
@@ -394,6 +441,7 @@ function renderBook() {
     </div>
     ${warnHtml}
     ${groupsHtml}
+    ${mdfCardHtml()}
     ${platesCardHtml(state.plates, { idPrefix: "p-cart" })}
     <div class="summary-bar">
       <div class="payment-row">
@@ -408,6 +456,7 @@ function renderBook() {
   main.querySelectorAll(".qty-control").forEach(c => bindQty(c));
   bindPaymentToggle(main, (pt) => { state.paymentType = pt; });
   bindPlatesControl(main, state, "p-cart", updateTotal);
+  bindMdf(main);
   document.getElementById("book-btn").onclick = submitBooking;
   document.getElementById("guest-btn").onclick = submitGuestBooking;
   updateTotal();
@@ -447,15 +496,111 @@ function bindQty(ctrl) {
   input.oninput = () => setQty(parseInt(input.value || "0", 10));
 }
 
-function cartTotal() {
-  let t = 0;
-  for (const [id, q] of Object.entries(state.cart)) {
-    if (MATERIAL_INDEX[id]) t += q * MATERIAL_INDEX[id].price;
+// ---- MDF nach Fläche ----
+function fmtNum(n, d = 2) { return Number(n).toLocaleString("de-CH", { maximumFractionDigits: d }); }
+
+function mdfCardHtml() {
+  const opts = mdfThicknesses().map(t => {
+    const p = MDF_PRICES[String(t)];
+    return `<option value="${t}" ${p == null ? "disabled" : ""}>${t} mm${p == null ? " (kein Preis)" : ` – ${formatCHF(mdfM2Price(p))} / m²`}</option>`;
+  }).join("");
+  return `
+    <details class="material-group mdf-group" ${state.mdf.length ? "open" : ""}>
+      <summary>MDF (Preis nach Fläche)</summary>
+      <div class="mdf-form">
+        <label class="field"><span>Stärke</span><select id="mdf-t"><option value="">– Stärke wählen –</option>${opts}</select></label>
+        <div class="mdf-dims">
+          <label class="field"><span>Länge (cm)</span><input id="mdf-l" type="number" inputmode="decimal" min="0" step="0.1" /></label>
+          <label class="field"><span>Breite (cm)</span><input id="mdf-w" type="number" inputmode="decimal" min="0" step="0.1" /></label>
+        </div>
+        <div id="mdf-preview" class="mdf-preview muted"></div>
+        <button id="mdf-add" type="button" class="btn block" disabled>MDF hinzufügen</button>
+      </div>
+      <div id="mdf-list" class="mdf-list"></div>
+    </details>`;
+}
+
+function mdfItem(m) {
+  const pr = mdfPiecePrice(m.t, m.l, m.w);
+  if (!pr) return null;
+  return {
+    materialId: `mdf-${m.t}`,
+    label: `${m.t} mm, ${fmtNum(m.l, 1)} × ${fmtNum(m.w, 1)} cm (${pr.area.toFixed(2)} m² à ${formatCHF(pr.m2Price)})`,
+    group: "MDF",
+    unitPrice: pr.price,
+    qty: 1,
+    mdf: { thickness: m.t, lengthCm: m.l, widthCm: m.w, areaM2: Math.round(pr.area * 10000) / 10000, m2Price: pr.m2Price },
+  };
+}
+
+function renderMdfList() {
+  const el = document.getElementById("mdf-list");
+  if (!el) return;
+  el.innerHTML = state.mdf.map((m, i) => {
+    const it = mdfItem(m);
+    return `<div class="mdf-line">
+      <span>${it ? esc(it.label) : `${m.t} mm, ${fmtNum(m.l, 1)} × ${fmtNum(m.w, 1)} cm – kein Preis`}</span>
+      <b>${it ? formatCHF(it.unitPrice) : "–"}</b>
+      <button type="button" class="mdf-del" data-mdf-del="${i}" aria-label="Entfernen">✕</button>
+    </div>`;
+  }).join("");
+  el.querySelectorAll("[data-mdf-del]").forEach(b => b.onclick = () => {
+    state.mdf.splice(+b.dataset.mdfDel, 1);
+    renderMdfList();
+    updateTotal();
+  });
+}
+
+function bindMdf(container) {
+  const tEl = container.querySelector("#mdf-t");
+  if (!tEl) return;
+  const lEl = container.querySelector("#mdf-l");
+  const wEl = container.querySelector("#mdf-w");
+  const prev = container.querySelector("#mdf-preview");
+  const add = container.querySelector("#mdf-add");
+  const num = (el) => Number(String(el.value).replace(",", "."));
+  const calc = () => {
+    const t = Number(tEl.value), l = num(lEl), w = num(wEl);
+    const pr = t ? mdfPiecePrice(t, l, w) : null;
+    add.disabled = !pr || pr.price <= 0;
+    prev.textContent = pr ? `${pr.area.toFixed(2)} m² × ${formatCHF(pr.m2Price)} / m² = ${formatCHF(pr.price)}` : "";
+    return pr && { t, l, w };
+  };
+  [tEl, lEl, wEl].forEach(el => { el.oninput = calc; el.onchange = calc; });
+  add.onclick = () => {
+    const m = calc();
+    if (!m) return;
+    state.mdf.push(m);
+    lEl.value = ""; wEl.value = "";
+    calc();
+    renderMdfList();
+    updateTotal();
+  };
+  calc();
+  renderMdfList();
+}
+
+function cartItems() {
+  const items = Object.entries(state.cart)
+    .filter(([id, q]) => q > 0 && MATERIAL_INDEX[id])
+    .map(([id, q]) => ({
+      materialId: id,
+      label: MATERIAL_INDEX[id].label,
+      group: MATERIAL_INDEX[id].group,
+      unitPrice: MATERIAL_INDEX[id].price,
+      qty: q,
+    }));
+  for (const m of state.mdf) {
+    const it = mdfItem(m);
+    if (it) items.push(it);
   }
-  return t;
+  return items;
+}
+function cartTotal() {
+  return cartItems().reduce((s, i) => s + i.qty * i.unitPrice, 0);
 }
 function cartItemCount() {
-  return Object.values(state.cart).reduce((a, b) => a + b, 0);
+  return cartItems().reduce((a, i) => a + i.qty, 0);
 }
 
 function updateTotal() {
@@ -543,15 +688,7 @@ async function submitGuestBooking() {
   });
   if (!ok) return;
 
-  const items = Object.entries(state.cart)
-    .filter(([, q]) => q > 0)
-    .map(([id, q]) => ({
-      materialId: id,
-      label: MATERIAL_INDEX[id].label,
-      group: MATERIAL_INDEX[id].group,
-      unitPrice: MATERIAL_INDEX[id].price,
-      qty: q,
-    }));
+  const items = cartItems();
   const total = cartTotal();
   let guestPaymentType = state.paymentType;
   const confirmWrap = document.createElement("div");
@@ -594,6 +731,7 @@ async function submitGuestBooking() {
     toast("Gastbuchung gespeichert", "success");
     state.cart = {};
     state.plates = [""];
+    state.mdf = [];
     await refreshBookings();
     renderBook();
   } catch (e) {
@@ -609,15 +747,7 @@ async function submitBooking() {
     toast("Buchungs-Token fehlt – siehe Hinweis oben", "error");
     return;
   }
-  const items = Object.entries(state.cart)
-    .filter(([, q]) => q > 0)
-    .map(([id, q]) => ({
-      materialId: id,
-      label: MATERIAL_INDEX[id].label,
-      group: MATERIAL_INDEX[id].group,
-      unitPrice: MATERIAL_INDEX[id].price,
-      qty: q,
-    }));
+  const items = cartItems();
   const total = cartTotal();
 
   const wrap = document.createElement("div");
@@ -664,6 +794,7 @@ async function submitBooking() {
     toast("Buchung gespeichert", "success");
     state.cart = {};
     state.plates = [""];
+    state.mdf = [];
     await refreshBookings();
     renderBook();
   } catch (e) {
@@ -1226,10 +1357,33 @@ function applyPrices(prices) {
   }
 }
 
+function applyMdfPrices(mdf) {
+  if (!mdf || typeof mdf !== "object") return;
+  const out = {};
+  for (const [t, p] of Object.entries(mdf)) {
+    if (!(Number(t) > 0)) continue;
+    const v = p == null || p === "" ? null : Number(p);
+    out[String(Number(t))] = Number.isFinite(v) && v >= 0 ? v : null;
+  }
+  MDF_PRICES = out;
+}
+
 async function loadPrices() {
   try {
     const data = await GH.loadPrices();
     applyPrices(data.prices || {});
+    applyMdfPrices(data.mdf);
+    const g = state.view === "book" && document.querySelector(".mdf-group");
+    if (g && !g.querySelector(":focus")) {
+      const open = g.open, t = g.querySelector("#mdf-t").value;
+      const l = g.querySelector("#mdf-l").value, w = g.querySelector("#mdf-w").value;
+      g.outerHTML = mdfCardHtml();
+      const g2 = document.querySelector(".mdf-group");
+      g2.open = open;
+      g2.querySelector("#mdf-t").value = t; g2.querySelector("#mdf-l").value = l; g2.querySelector("#mdf-w").value = w;
+      bindMdf(g2);
+      updateTotal();
+    }
     if (state.view === "book" && !document.querySelector(".qty-control input:focus")) {
       document.querySelectorAll(".material-row[data-id]").forEach(row => {
         const it = MATERIAL_INDEX[row.dataset.id];
@@ -1254,7 +1408,8 @@ function renderAdmin() {
     <div class="card">
       <h2>Daten exportieren</h2>
       <div class="btn-row" style="flex-direction:column">
-        <button id="a-export-bookings" class="btn block">Buchungsliste exportieren</button>
+        <button id="a-export-csv" class="btn block">Buchungsliste exportieren (Excel/CSV)</button>
+        <button id="a-export-bookings" class="btn block">Buchungsliste exportieren (JSON)</button>
         <button id="a-export-audit" class="btn block">Audit-Log exportieren</button>
       </div>
     </div>
@@ -1272,35 +1427,188 @@ function renderAdmin() {
         </div>`).join("")}
       <button id="a-save-prices" class="btn primary block" style="margin-top:12px">Preise speichern</button>
     </div>
+    <div class="card">
+      <h2>MDF-Preise</h2>
+      <p class="muted">Preis pro Platte 90 × 60 cm. Daraus ergibt sich der m²-Preis (ganze Franken), mit dem nach Fläche abgerechnet wird. Leer = nicht buchbar.</p>
+      <div id="a-mdf"></div>
+      <div class="mdf-add-row">
+        <input id="a-mdf-new" type="number" inputmode="decimal" min="1" step="0.5" placeholder="Stärke (mm)" />
+        <button id="a-mdf-add" type="button" class="btn">Stärke hinzufügen</button>
+      </div>
+      <button id="a-save-mdf" class="btn primary block" style="margin-top:12px">MDF-Preise speichern</button>
+    </div>
+    <div class="card">
+      <h2>Login-QR-Codes</h2>
+      <p class="muted">PDF mit den QR-Codes aller ${knownPeople().length} Studierenden (50 × 50 mm, Name unten rechts) oder einzeln bei Verlust.</p>
+      <button id="a-qr-all" class="btn block">PDF alle Studierenden herunterladen</button>
+      <label class="field" style="margin-top:12px"><span>Einzelner QR-Code – Person suchen</span><input id="a-qr-q" type="text" autocomplete="off" placeholder="Nach- oder Vorname" /></label>
+      <div id="a-qr-sugg" class="sugg"></div>
+    </div>
   `;
+  adminMdf = { ...MDF_PRICES };
+  renderAdminMdf();
+  document.getElementById("a-mdf-add").onclick = () => {
+    const inp = document.getElementById("a-mdf-new");
+    const t = Number(String(inp.value).replace(",", "."));
+    if (!(t > 0)) { toast("Ungültige Stärke", "error"); return; }
+    collectAdminMdf();
+    if (!(String(t) in adminMdf)) adminMdf[String(t)] = null;
+    inp.value = "";
+    renderAdminMdf();
+  };
+  document.getElementById("a-save-mdf").onclick = saveAdminPrices;
+  document.getElementById("a-export-csv").onclick = () => exportBookingCsv();
+  document.getElementById("a-qr-all").onclick = () => downloadQrPdf(knownPeople(), "login-qr-codes-alle");
+  const qEl = document.getElementById("a-qr-q");
+  const sEl = document.getElementById("a-qr-sugg");
+  const norm = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+  qEl.oninput = () => {
+    const q = norm(qEl.value);
+    if (!q) { sEl.innerHTML = ""; return; }
+    const hits = knownPeople().filter(p => {
+      const words = `${norm(p.lastName)} ${norm(p.firstName)}`.split(/[\s-]+/);
+      return q.split(/\s+/).every(part => words.some(w => w.startsWith(part))) || String(p.idPerson).startsWith(q);
+    }).slice(0, 8);
+    sEl.innerHTML = hits.length
+      ? hits.map((p, i) => `<button type="button" class="sugg-item" data-i="${i}"><b>${esc(p.lastName)}, ${esc(p.firstName)}</b><span>PDF ↓ · ID ${esc(p.idPerson)}</span></button>`).join("")
+      : `<div class="sugg-empty">Keine Person gefunden</div>`;
+    sEl.querySelectorAll(".sugg-item").forEach(b => b.onclick = () => {
+      const p = hits[+b.dataset.i];
+      downloadQrPdf([p], `login-qr-${p.lastName}-${p.firstName}`);
+    });
+  };
   document.getElementById("a-export-bookings").onclick = () => exportBookingList();
   document.getElementById("a-export-audit").onclick = () => exportAuditLog();
   document.getElementById("a-save-prices").onclick = saveAdminPrices;
 }
 
+let adminMdf = {};
+function collectAdminMdf() {
+  document.querySelectorAll("[data-mdf]").forEach(inp => {
+    const raw = String(inp.value).trim().replace(",", ".");
+    adminMdf[inp.dataset.mdf] = raw === "" ? null : Number(raw);
+  });
+}
+function renderAdminMdf() {
+  const el = document.getElementById("a-mdf");
+  if (!el) return;
+  const ts = Object.keys(adminMdf).map(Number).sort((a, b) => a - b);
+  el.innerHTML = ts.map(t => {
+    const p = adminMdf[String(t)];
+    return `<div class="price-row mdf-admin-row">
+      <span>${t} mm</span>
+      <span class="muted" data-m2="${t}">${p != null && Number.isFinite(p) ? `${formatCHF(mdfM2Price(p))} / m²` : "–"}</span>
+      <input type="number" inputmode="decimal" min="0" step="0.05" data-mdf="${t}" value="${p != null && Number.isFinite(p) ? p.toFixed(2) : ""}" placeholder="90×60" />
+      <button type="button" class="mdf-del" data-mdf-rm="${t}" aria-label="Stärke entfernen">✕</button>
+    </div>`;
+  }).join("") || `<p class="muted">Keine Stärken erfasst.</p>`;
+  el.querySelectorAll("[data-mdf]").forEach(inp => inp.oninput = () => {
+    const v = Number(String(inp.value).replace(",", "."));
+    el.querySelector(`[data-m2="${inp.dataset.mdf}"]`).textContent =
+      inp.value !== "" && Number.isFinite(v) && v >= 0 ? `${formatCHF(mdfM2Price(v))} / m²` : "–";
+  });
+  el.querySelectorAll("[data-mdf-rm]").forEach(b => b.onclick = () => {
+    collectAdminMdf();
+    delete adminMdf[b.dataset.mdfRm];
+    renderAdminMdf();
+  });
+}
+
 async function saveAdminPrices() {
+  collectAdminMdf();
+  const mdf = {};
+  for (const [t, p] of Object.entries(adminMdf)) {
+    if (p != null && (!Number.isFinite(p) || p < 0)) { toast(`Ungültiger MDF-Preis (${t} mm)`, "error"); return; }
+    mdf[t] = p == null ? null : Math.round(p * 100) / 100;
+  }
   const prices = {};
   for (const inp of document.querySelectorAll("[data-price]")) {
     const v = Number(String(inp.value).replace(",", "."));
     if (!Number.isFinite(v) || v < 0) { toast("Ungültiger Preis", "error"); inp.focus(); return; }
     prices[inp.dataset.price] = Math.round(v * 100) / 100;
   }
-  const btn = document.getElementById("a-save-prices");
-  btn.disabled = true;
+  const btns = [document.getElementById("a-save-prices"), document.getElementById("a-save-mdf")];
+  btns.forEach(b => b && (b.disabled = true));
   try {
-    await GH.savePrices(prices, currentActor());
+    await GH.savePrices(prices, currentActor(), mdf);
     applyPrices(prices);
+    applyMdfPrices(mdf);
     toast("Preise gespeichert", "success");
   } catch (e) {
     console.error(e);
     toast("Fehler: " + e.message, "error");
   } finally {
-    btn.disabled = false;
+    btns.forEach(b => b && (b.disabled = false));
+  }
+}
+
+// ---- Login-QR-Codes als PDF (nur Admin) ----
+let jsPdfLoading = null;
+function loadJsPdf() {
+  if (window.jspdf) return Promise.resolve(window.jspdf);
+  if (!jsPdfLoading) {
+    jsPdfLoading = new Promise((resolve, reject) => {
+      const sc = document.createElement("script");
+      sc.src = "js/vendor/jspdf.umd.min.js";
+      sc.onload = () => resolve(window.jspdf);
+      sc.onerror = () => { jsPdfLoading = null; reject(new Error("PDF-Bibliothek konnte nicht geladen werden")); };
+      document.head.appendChild(sc);
+    });
+  }
+  return jsPdfLoading;
+}
+
+// gleicher Inhalt wie tools/make_qr_pdf.py
+function loginQrPayload(p) {
+  return JSON.stringify({ ma: 1, f: p.firstName, l: p.lastName, i: p.idPerson, e: p.email || "", k: p.jahreskurs || "" });
+}
+
+async function downloadQrPdf(people, fileBase) {
+  if (!session.isAdmin) return;
+  if (!people.length) { toast("Keine Personen", "error"); return; }
+  try {
+    const { jsPDF } = await loadJsPdf();
+    qrcode.stringToBytes = qrcode.stringToBytesFuncs["UTF-8"];
+    const doc = new jsPDF({ unit: "mm", format: "a4" });
+    doc.setProperties({ title: "Materialausgabe – Login-QR-Codes" });
+    const PW = 210, PH = 297, M = 15, COLS = 3, ROWS = 4, QR = 50;
+    const cw = (PW - 2 * M) / COLS, ch = (PH - 2 * M) / ROWS;
+    people.forEach((p, i) => {
+      if (i && i % (COLS * ROWS) === 0) doc.addPage();
+      const k = i % (COLS * ROWS), col = k % COLS, row = Math.floor(k / COLS);
+      const x = M + col * cw, y = M + row * ch;
+      doc.setDrawColor(204); doc.setLineWidth(0.1);
+      doc.setLineDashPattern([0.7, 0.7], 0);
+      doc.rect(x, y, cw, ch);
+      doc.setLineDashPattern([], 0);
+      const qr = qrcode(0, "M");
+      qr.addData(loginQrPayload(p));
+      qr.make();
+      const n = qr.getModuleCount(), cell = QR / n;
+      const qx = x + (cw - QR) / 2, qy = y + 6;
+      doc.setFillColor(0, 0, 0);
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+        if (qr.isDark(r, c)) doc.rect(qx + c * cell, qy + r * cell, cell + 0.01, cell + 0.01, "F");
+      }
+      const name = `${p.firstName} ${p.lastName}`;
+      let fs = 10;
+      doc.setFont("helvetica", "bold");
+      while (fs > 6 && doc.getTextWidth(name) * fs / doc.getFontSize() > cw - 6) fs -= 0.5;
+      doc.setFontSize(fs); doc.setTextColor(0);
+      doc.text(name, qx + QR, qy + QR + 5.5, { align: "right", baseline: "alphabetic" });
+      doc.setFont("helvetica", "normal"); doc.setFontSize(7); doc.setTextColor(102);
+      doc.text(`ID ${p.idPerson}`, qx + QR, qy + QR + 9, { align: "right" });
+    });
+    doc.save(`${fileBase.replace(/[^\w\u00C0-\u017F-]+/g, "_")}.pdf`);
+    toast(`${people.length} QR-Code${people.length > 1 ? "s" : ""} als PDF erstellt`, "success");
+  } catch (e) {
+    console.error(e);
+    toast("PDF-Erstellung fehlgeschlagen: " + e.message, "error");
   }
 }
 
 // ================= QR-Login Session =================
-const SESSION_MS = 30000;
+const SESSION_MS = 180000; // 3 Minuten ohne Aktivität
 const ADMIN_ID = "3388";
 const session = {
   active: false,
@@ -1346,6 +1654,7 @@ function startSession(profile, isAdmin) {
   if (!prev) {
     state.cart = {};
     state.plates = [""];
+    state.mdf = [];
     state.paymentType = "privat";
     state.searchListing = "";
     applyPaymentTheme(state.paymentType);
@@ -1392,7 +1701,7 @@ function sessionTick() {
   const remaining = session.expiresAt - Date.now();
   const sec = Math.max(0, Math.ceil(remaining / 1000));
   const pill = document.getElementById("session-pill");
-  document.getElementById("sp-sec").textContent = `${sec} s`;
+  document.getElementById("sp-sec").textContent = sec >= 60 ? `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}` : `${sec} s`;
   pill.classList.toggle("warn", sec <= 10);
   if (remaining <= 0) {
     if (session.busy > 0) return; // warten bis Speichern abgeschlossen ist
@@ -1412,6 +1721,7 @@ function endSession(reason) {
   state.deviceId = session.homeDeviceId;
   state.cart = {};
   state.plates = [""];
+  state.mdf = [];
   state.paymentType = "privat";
   state.searchListing = "";
   state.searchPerson = "";

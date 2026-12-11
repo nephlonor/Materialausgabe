@@ -784,3 +784,32 @@ textarea { resize: vertical; min-height: 80px; }
 .sugg-empty { color: var(--text-dim); font-size: 13px; padding: 6px 2px; }
 
 .booked-by { font-size: 13px; color: var(--warning); margin: 2px 0 6px; }
+
+/* MDF nach Fläche */
+.mdf-form { padding: 10px 14px 4px; }
+.mdf-dims { display: flex; gap: 10px; }
+.mdf-dims label.field { flex: 1; }
+.mdf-dims input { width: 100%; }
+.mdf-preview { min-height: 18px; font-size: 13px; margin: -4px 0 8px; }
+.mdf-list { padding: 0 14px 10px; }
+.mdf-line {
+  display: flex; align-items: center; gap: 10px; font-size: 14px;
+  padding: 8px 0; border-top: 1px solid var(--border);
+}
+.mdf-line span { flex: 1; }
+.mdf-del {
+  background: none; border: 1px solid var(--border); color: var(--text-dim);
+  border-radius: var(--radius-sm); width: 30px; height: 30px; cursor: pointer;
+}
+.mdf-admin-row span:first-child { min-width: 54px; }
+.mdf-admin-row .muted { flex: 1; text-align: right; font-size: 13px; }
+.mdf-add-row { display: flex; gap: 8px; margin-top: 10px; }
+.mdf-add-row input {
+  flex: 1; min-width: 0; background: var(--bg-elev-2); color: var(--text);
+  border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px; font-size: 15px;
+}
+label.field input[type="number"] {
+  width: 100%; background: var(--bg-elev-2); color: var(--text);
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  padding: 11px 12px; font-size: 15px; outline: none; font-family: inherit;
+}
