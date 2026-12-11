@@ -8004,7 +8004,15 @@
       ],
       "plates": [],
       "total": 6.9,
-      "notes": []
+      "notes": [
+        {
+          "id": "mxj3ibo4wd6ins",
+          "text": "1 zurück",
+          "author": "Alex Albicker",
+          "authorDeviceId": "qr:10226573",
+          "createdAt": "2026-12-11T14:42:58.324Z"
+        }
+      ]
     },
     {
       "id": "mxj3enar5stcf7",
