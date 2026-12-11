@@ -34,7 +34,7 @@ function platesCardHtml(plates, opts = {}) {
 function plateRowHtml(text, i, idPrefix) {
   return `
     <div class="plate-row" data-plate-row="${idPrefix}-${i}">
-      <input type="text" data-plate-input="${idPrefix}-${i}" value="${esc(text)}" placeholder="z.B. MDF 10mm, 100x60 cm" />
+      <input type="text" data-plate-input="${idPrefix}-${i}" value="${esc(text)}" placeholder="z.B. Sperrholz 10mm, 100x60 cm" />
       <button type="button" class="plate-del" data-plate-del="${idPrefix}-${i}" title="Entfernen">×</button>
     </div>
   `;
@@ -508,6 +508,7 @@ function mdfCardHtml() {
     <details class="material-group mdf-group" ${state.mdf.length ? "open" : ""}>
       <summary>MDF (Preis nach Fläche)</summary>
       <div class="mdf-form">
+        <p class="muted mdf-hint">Dies ist keine automatische Bestellung, hier nur bestellte Platten verbuchen.</p>
         <label class="field"><span>Stärke</span><select id="mdf-t"><option value="">– Stärke wählen –</option>${opts}</select></label>
         <div class="mdf-dims">
           <label class="field"><span>Länge (cm)</span><input id="mdf-l" type="number" inputmode="decimal" min="0" step="0.1" /></label>
@@ -563,7 +564,7 @@ function bindMdf(container) {
     const t = Number(tEl.value), l = num(lEl), w = num(wEl);
     const pr = t ? mdfPiecePrice(t, l, w) : null;
     add.disabled = !pr || pr.price <= 0;
-    prev.textContent = pr ? `${pr.area.toFixed(2)} m² × ${formatCHF(pr.m2Price)} / m² = ${formatCHF(pr.price)} (auf ganze Franken aufgerundet)` : "";
+    prev.textContent = pr ? `${pr.area.toFixed(2)} m² × ${formatCHF(pr.m2Price)} / m² = ${formatCHF(pr.price)}` : "";
     return pr && { t, l, w };
   };
   [tEl, lEl, wEl].forEach(el => { el.oninput = calc; el.onchange = calc; });
@@ -1429,7 +1430,7 @@ function renderAdmin() {
     </div>
     <div class="card">
       <h2>MDF-Preise</h2>
-      <p class="muted">Preis pro m² (ganze Franken). Stückpreis = Fläche × m²-Preis, auf ganze Franken aufgerundet; rechts der Preis für eine Platte 90 × 60 cm. Leer = nicht buchbar.</p>
+      <p class="muted">Preis pro m². Stückpreis = Fläche × m²-Preis; rechts der Preis für eine Platte 90 × 60 cm. Leer = nicht buchbar.</p>
       <div id="a-mdf"></div>
       <div class="mdf-add-row">
         <input id="a-mdf-new" type="number" inputmode="decimal" min="1" step="0.5" placeholder="Stärke (mm)" />

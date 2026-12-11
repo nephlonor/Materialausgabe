@@ -813,3 +813,4 @@ label.field input[type="number"] {
   border: 1px solid var(--border); border-radius: var(--radius-sm);
   padding: 11px 12px; font-size: 15px; outline: none; font-family: inherit;
 }
+.mdf-hint { color: var(--text-dim); font-size: 13px; margin: 0 0 10px; }

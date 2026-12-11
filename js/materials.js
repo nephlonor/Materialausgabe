@@ -42,7 +42,7 @@ const MATERIAL_INDEX = (() => {
 })();
 
 // MDF: Preis nach Fläche. Hinterlegt ist der m²-Preis pro Stärke (ganze Franken, Admin kann ihn
-// anpassen: data/prices.json → mdfM2). Stückpreis = Fläche × m²-Preis, auf ganze Franken aufgerundet.
+// anpassen: data/prices.json → mdfM2). Stückpreis = Fläche × m²-Preis (ganze Franken, aufgerundet).
 // Damit ergibt eine Platte 90 × 60 cm genau den Preis der Preisliste (z.B. 10 mm: 0.54 × 16 = 8.64 → 9.–).
 const MDF_REF_AREA = 0.9 * 0.6;
 let MDF_PRICES = { "3": 6, "4": 8, "5": 10, "6": 10, "8": 14, "10": 16, "12": 18, "16": 20, "19": 22, "22": 24 }; // CHF / m²
