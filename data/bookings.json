@@ -8069,7 +8069,15 @@
       ],
       "plates": [],
       "total": 9,
-      "notes": []
+      "notes": [
+        {
+          "id": "mxj3hqq135oie8",
+          "text": "1 weniger gebraucht, zurück",
+          "author": "Alex Albicker",
+          "authorDeviceId": "qr:10226573",
+          "createdAt": "2026-12-11T14:42:31.177Z"
+        }
+      ]
     }
   ]
 }
