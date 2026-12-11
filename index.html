@@ -22,7 +22,14 @@
     <div id="install-banner" hidden style="display:none"></div>
     <header class="topbar">
       <h1 id="page-title">Materialausgabe</h1>
-      <button id="settings-btn" class="icon-btn" title="Einstellungen" aria-label="Einstellungen">⚙</button>
+      <div class="topbar-right">
+        <div id="session-pill" class="session-pill" hidden style="display:none">
+          <span id="sp-name" class="sp-name"></span>
+          <span id="sp-sec" class="sp-sec"></span>
+          <button id="sp-logout" class="btn small" type="button">Abmelden</button>
+        </div>
+        <button id="settings-btn" class="icon-btn" title="Einstellungen" aria-label="Einstellungen">⚙</button>
+      </div>
     </header>
 
     <nav class="tabs" id="tabs" hidden style="display:none">
@@ -32,6 +39,21 @@
     </nav>
 
     <main id="main"></main>
+
+    <div id="scanner" class="scanner" hidden style="display:none">
+      <div class="scanner-card">
+        <h3>QR-Code scannen</h3>
+        <div class="scanner-view">
+          <video id="scanner-video" playsinline muted autoplay></video>
+          <div class="scanner-frame"></div>
+        </div>
+        <p id="scanner-status" class="muted">Kamera wird gestartet …</p>
+        <div class="modal-actions">
+          <button id="scanner-switch" class="btn ghost" type="button">Kamera wechseln</button>
+          <button id="scanner-cancel" class="btn" type="button">Abbrechen</button>
+        </div>
+      </div>
+    </div>
 
     <div id="toast" class="toast" hidden style="display:none"></div>
     <div id="modal" class="modal" hidden style="display:none">
@@ -46,6 +68,8 @@
     </div>
   </div>
 
+  <script src="js/vendor/jsQR.min.js?v=__BUILD_ID__"></script>
+  <script src="js/vendor/qrcode.min.js?v=__BUILD_ID__"></script>
   <script src="js/config.js?v=__BUILD_ID__"></script>
   <script src="js/materials.js?v=__BUILD_ID__"></script>
   <script src="js/github.js?v=__BUILD_ID__"></script>

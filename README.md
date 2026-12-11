@@ -11,6 +11,10 @@ Buchungen werden als JSON-Datei (`data/bookings.json`) im Repository gespeichert
 - **Buchen** schreibt direkt via GitHub API in `data/bookings.json`
 - **Buchungsliste** zeigt alle Buchungen aller Studenten (read-only via Raw-URL, ohne Rate-Limit)
 - **Buchungen anpassen**: nur eigene Buchungen, sortiert nach Datum, mit Bearbeiten/Löschen
+- **QR-Login (Kiosk)**: Geräte ohne gespeichertes Profil zeigen eine Übersicht aller Buchungen (neueste zuoberst).
+  Per Kamera wird ein QR-Code gescannt → Login; nach 30 s ohne Aktivität automatischer Logout und Rückkehr zur Übersicht.
+  QR-Inhalt: Login-QR-Code aus Einstellungen → „Mein Login-QR-Code" (JSON mit Profil) oder nur die ID-Person
+  (Profildaten werden dann aus der letzten Buchung dieser ID übernommen).
 
 ## Setup
 
@@ -36,7 +40,8 @@ index.html              # Entry
 css/style.css           # Dark-Mode UI
 js/materials.js         # Material-Katalog (Preise)
 js/github.js            # GitHub Contents API
-js/app.js               # State + Views
+js/app.js               # State + Views, QR-Login/Session
+js/vendor/              # jsQR (Apache-2.0, Scan-Fallback ohne BarcodeDetector), qrcode-generator (MIT)
 data/bookings.json      # Datenstore
 .github/workflows/      # Pages-Deploy
 ```
