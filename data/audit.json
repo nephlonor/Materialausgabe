@@ -2206,6 +2206,26 @@
         "total": 9,
         "notes": []
       }
+    },
+    {
+      "id": "mxj3hscjv1ogii",
+      "timestamp": "2026-12-11T14:42:33.283Z",
+      "action": "note",
+      "bookingId": "mxj3futx3kk2h9",
+      "actor": {
+        "deviceId": "qr:10226573",
+        "firstName": "Alex",
+        "lastName": "Albicker",
+        "idPerson": "10226573",
+        "email": "alex.albicker@students.fhnw.ch"
+      },
+      "note": {
+        "id": "mxj3hqq135oie8",
+        "text": "1 weniger gebraucht, zurück",
+        "author": "Alex Albicker",
+        "authorDeviceId": "qr:10226573",
+        "createdAt": "2026-12-11T14:42:31.177Z"
+      }
     }
   ]
 }
