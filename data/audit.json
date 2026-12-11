@@ -2487,6 +2487,47 @@
         ],
         "updatedAt": "2026-12-11T14:43:11.437Z"
       }
+    },
+    {
+      "id": "mxj3owob0l9l5m",
+      "timestamp": "2026-12-11T14:48:05.483Z",
+      "action": "delete",
+      "bookingId": "mxj0kf9vzfzdwf",
+      "actor": {
+        "deviceId": "qr:3388",
+        "firstName": "Admin",
+        "lastName": "",
+        "idPerson": "3388",
+        "email": ""
+      },
+      "booking": {
+        "id": "mxj0kf9vzfzdwf",
+        "deviceId": "guest",
+        "guest": true,
+        "createdAt": "2026-12-11T13:20:37.459Z",
+        "firstName": "Alex",
+        "lastName": "Albicker",
+        "idPerson": "10226573",
+        "email": "alex.albicker@students.fhnw.ch",
+        "jahreskurs": "BA 6. Sem.",
+        "bookedBy": {
+          "idPerson": "10326920",
+          "name": "Kevin Aebischer"
+        },
+        "paymentType": "privat",
+        "items": [
+          {
+            "materialId": "gk-80x55-1.0",
+            "label": "1 mm",
+            "group": "GK / Graukarton (80 × 55 cm)",
+            "unitPrice": 1.5,
+            "qty": 1
+          }
+        ],
+        "plates": [],
+        "total": 1.5,
+        "notes": []
+      }
     }
   ]
 }
