@@ -1526,8 +1526,8 @@ async function handleScan(text) {
       }
       try { localStorage.setItem(LS_ADMIN, adminKey); } catch {}
     } else if (session.active && session.isAdmin) {
-      toast("Admin ist eingeloggt – zum Abmelden Admin-QR-Code zeigen", "error");
-      return;
+      // Studenten-Code meldet Admin ab (keine automatische Wieder-Anmeldung) und loggt den Studenten ein
+      try { localStorage.removeItem(LS_ADMIN); } catch {}
     }
     const isNew = !session.active || !samePerson(state.profile, profile);
     if (isNew && navigator.vibrate) try { navigator.vibrate(80); } catch {}
