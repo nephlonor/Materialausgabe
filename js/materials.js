@@ -41,25 +41,22 @@ const MATERIAL_INDEX = (() => {
   return idx;
 })();
 
-// MDF: Preis nach Fläche. Massgebend ist der Preis einer Platte 90 × 60 cm (0.54 m²);
-// daraus ergibt sich der m²-Preis (auf ganze Franken gerundet). Preise setzt der Admin
-// (data/prices.json → mdf). Stärken ohne Preis sind nicht wählbar.
+// MDF: Preis nach Fläche. Hinterlegt ist der m²-Preis pro Stärke (ganze Franken, Admin kann ihn
+// anpassen: data/prices.json → mdfM2). Stückpreis = Fläche × m²-Preis, auf ganze Franken aufgerundet.
+// Damit ergibt eine Platte 90 × 60 cm genau den Preis der Preisliste (z.B. 10 mm: 0.54 × 16 = 8.64 → 9.–).
 const MDF_REF_AREA = 0.9 * 0.6;
-const MDF_DEFAULT_THICKNESSES = [3, 4, 6, 8, 10, 12, 16, 19, 22, 25];
-let MDF_PRICES = Object.fromEntries(MDF_DEFAULT_THICKNESSES.map(t => [String(t), null])); // { "10": preis90x60 }
+let MDF_PRICES = { "3": 6, "4": 8, "5": 10, "6": 10, "8": 14, "10": 16, "12": 18, "16": 20, "19": 22, "22": 24 }; // CHF / m²
 
-function mdfM2Price(p90x60) {
-  return Math.round(Number(p90x60) / MDF_REF_AREA);
-}
+function mdfCeil(x) { return Math.ceil(x - 1e-9); }
+function mdf90x60(m2Price) { return mdfCeil(MDF_REF_AREA * Number(m2Price)); }
 function mdfThicknesses() {
   return Object.keys(MDF_PRICES).map(Number).sort((a, b) => a - b);
 }
 function mdfPiecePrice(thickness, lengthCm, widthCm) {
-  const p = MDF_PRICES[String(thickness)];
-  if (p == null || !(lengthCm > 0) || !(widthCm > 0)) return null;
+  const m2 = MDF_PRICES[String(thickness)];
+  if (m2 == null || !(lengthCm > 0) || !(widthCm > 0)) return null;
   const area = (lengthCm / 100) * (widthCm / 100);
-  const m2 = mdfM2Price(p);
-  return { area, m2Price: m2, price: Math.round(area * m2 * 20) / 20 }; // auf 5 Rappen
+  return { area, m2Price: m2, price: mdfCeil(area * m2) };
 }
 
 function formatCHF(n) {
