@@ -255,15 +255,15 @@ GH.loadPrices = async function () {
 GH.savePrices = async function (prices, actor, mdf) {
   let before = null;
   await this._withRetryPath(this.pricesPath, { prices: {} }, (data) => {
-    before = JSON.parse(JSON.stringify({ prices: data.prices || {}, mdf: data.mdf || null }));
-    return { prices, mdf: mdf || data.mdf || null, updatedAt: new Date().toISOString() };
+    before = JSON.parse(JSON.stringify({ prices: data.prices || {}, mdfM2: data.mdfM2 || null }));
+    return { prices, mdfM2: mdf || data.mdfM2 || null, updatedAt: new Date().toISOString() };
   }, "Preise angepasst");
   await this._writeAudit({
     id: this._auditId(),
     timestamp: new Date().toISOString(),
     action: "prices",
     actor: actor || null,
-    before, after: { prices, mdf: mdf || null },
+    before, after: { prices, mdfM2: mdf || null },
   });
 };
 

@@ -502,7 +502,7 @@ function fmtNum(n, d = 2) { return Number(n).toLocaleString("de-CH", { maximumFr
 function mdfCardHtml() {
   const opts = mdfThicknesses().map(t => {
     const p = MDF_PRICES[String(t)];
-    return `<option value="${t}" ${p == null ? "disabled" : ""}>${t} mm${p == null ? " (kein Preis)" : ` – ${formatCHF(mdfM2Price(p))} / m²`}</option>`;
+    return `<option value="${t}" ${p == null ? "disabled" : ""}>${t} mm${p == null ? " (kein Preis)" : ` – ${formatCHF(p)} / m²`}</option>`;
   }).join("");
   return `
     <details class="material-group mdf-group" ${state.mdf.length ? "open" : ""}>
@@ -563,7 +563,7 @@ function bindMdf(container) {
     const t = Number(tEl.value), l = num(lEl), w = num(wEl);
     const pr = t ? mdfPiecePrice(t, l, w) : null;
     add.disabled = !pr || pr.price <= 0;
-    prev.textContent = pr ? `${pr.area.toFixed(2)} m² × ${formatCHF(pr.m2Price)} / m² = ${formatCHF(pr.price)}` : "";
+    prev.textContent = pr ? `${pr.area.toFixed(2)} m² × ${formatCHF(pr.m2Price)} / m² = ${formatCHF(pr.price)} (auf ganze Franken aufgerundet)` : "";
     return pr && { t, l, w };
   };
   [tEl, lEl, wEl].forEach(el => { el.oninput = calc; el.onchange = calc; });
@@ -1372,7 +1372,7 @@ async function loadPrices() {
   try {
     const data = await GH.loadPrices();
     applyPrices(data.prices || {});
-    applyMdfPrices(data.mdf);
+    applyMdfPrices(data.mdfM2);
     const g = state.view === "book" && document.querySelector(".mdf-group");
     if (g && !g.querySelector(":focus")) {
       const open = g.open, t = g.querySelector("#mdf-t").value;
@@ -1429,7 +1429,7 @@ function renderAdmin() {
     </div>
     <div class="card">
       <h2>MDF-Preise</h2>
-      <p class="muted">Preis pro Platte 90 × 60 cm. Daraus ergibt sich der m²-Preis (ganze Franken), mit dem nach Fläche abgerechnet wird. Leer = nicht buchbar.</p>
+      <p class="muted">Preis pro m² (ganze Franken). Stückpreis = Fläche × m²-Preis, auf ganze Franken aufgerundet; rechts der Preis für eine Platte 90 × 60 cm. Leer = nicht buchbar.</p>
       <div id="a-mdf"></div>
       <div class="mdf-add-row">
         <input id="a-mdf-new" type="number" inputmode="decimal" min="1" step="0.5" placeholder="Stärke (mm)" />
@@ -1497,15 +1497,15 @@ function renderAdminMdf() {
     const p = adminMdf[String(t)];
     return `<div class="price-row mdf-admin-row">
       <span>${t} mm</span>
-      <span class="muted" data-m2="${t}">${p != null && Number.isFinite(p) ? `${formatCHF(mdfM2Price(p))} / m²` : "–"}</span>
-      <input type="number" inputmode="decimal" min="0" step="0.05" data-mdf="${t}" value="${p != null && Number.isFinite(p) ? p.toFixed(2) : ""}" placeholder="90×60" />
+      <span class="muted" data-m2="${t}">${p != null && Number.isFinite(p) ? `90×60: ${formatCHF(mdf90x60(p))}` : "–"}</span>
+      <input type="number" inputmode="numeric" min="0" step="1" data-mdf="${t}" value="${p != null && Number.isFinite(p) ? p : ""}" placeholder="CHF / m²" />
       <button type="button" class="mdf-del" data-mdf-rm="${t}" aria-label="Stärke entfernen">✕</button>
     </div>`;
   }).join("") || `<p class="muted">Keine Stärken erfasst.</p>`;
   el.querySelectorAll("[data-mdf]").forEach(inp => inp.oninput = () => {
     const v = Number(String(inp.value).replace(",", "."));
     el.querySelector(`[data-m2="${inp.dataset.mdf}"]`).textContent =
-      inp.value !== "" && Number.isFinite(v) && v >= 0 ? `${formatCHF(mdfM2Price(v))} / m²` : "–";
+      inp.value !== "" && Number.isFinite(v) && v >= 0 ? `90×60: ${formatCHF(mdf90x60(v))}` : "–";
   });
   el.querySelectorAll("[data-mdf-rm]").forEach(b => b.onclick = () => {
     collectAdminMdf();
@@ -1519,7 +1519,7 @@ async function saveAdminPrices() {
   const mdf = {};
   for (const [t, p] of Object.entries(adminMdf)) {
     if (p != null && (!Number.isFinite(p) || p < 0)) { toast(`Ungültiger MDF-Preis (${t} mm)`, "error"); return; }
-    mdf[t] = p == null ? null : Math.round(p * 100) / 100;
+    mdf[t] = p == null ? null : Math.round(p); // ganze Franken
   }
   const prices = {};
   for (const inp of document.querySelectorAll("[data-price]")) {
