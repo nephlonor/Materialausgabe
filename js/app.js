@@ -197,36 +197,29 @@ window.addEventListener("appinstalled", () => {
 
 // Boot
 document.addEventListener("DOMContentLoaded", () => {
+  // Kiosk-Betrieb: ein einziges Gerät, Login nur via QR-Code (kein gespeichertes Profil)
   loadLocal();
   ensureDeviceId();
   applyPaymentTheme(state.paymentType);
   showInstallBanner();
-  document.getElementById("settings-btn").addEventListener("click", openSettings);
   document.getElementById("sp-logout").addEventListener("click", () => endSession("manual"));
-  document.getElementById("scanner-cancel").addEventListener("click", stopScanner);
-  document.getElementById("scanner-switch").addEventListener("click", switchScannerCamera);
+  document.getElementById("cam-switch").addEventListener("click", switchScannerCamera);
   ["pointerdown", "keydown", "input", "wheel", "touchstart", "scroll"].forEach(ev =>
     document.addEventListener(ev, bumpSession, { capture: true, passive: true }));
   setInterval(() => {
-    if (state.view === "home" && !session.active) refreshBookings();
+    if (state.view === "home" && !session.active) { refreshBookings(); loadPrices(); }
   }, 60000);
   document.querySelectorAll(".tab").forEach(t => {
     t.addEventListener("click", () => switchView(t.dataset.view));
   });
-  if (!state.profile) {
-    renderHome();
-    refreshBookings();
-  } else {
-    showApp();
-    renderCurrentView();
-    refreshBookings();
-  }
+  renderHome();
+  refreshBookings();
+  loadPrices();
+  startScanner();
 });
 
 function loadLocal() {
   try {
-    const p = localStorage.getItem(LS.profile);
-    if (p) state.profile = JSON.parse(p);
     const d = localStorage.getItem(LS.deviceId);
     if (d) state.deviceId = d;
   } catch {}
@@ -294,11 +287,6 @@ function ensureDeviceId() {
   state.deviceId = id;
 }
 
-function saveProfile(p) {
-  state.profile = p;
-  localStorage.setItem(LS.profile, JSON.stringify(p));
-}
-
 function show(el, displayValue) {
   if (typeof el === "string") el = document.getElementById(el);
   if (!el) return;
@@ -314,6 +302,8 @@ function hide(el) {
 
 function showApp() {
   show("tabs", "flex");
+  const adminTab = document.querySelector('.tab[data-view="admin"]');
+  if (adminTab) { if (session.isAdmin) show(adminTab); else hide(adminTab); }
 }
 
 function switchView(v) {
@@ -329,6 +319,7 @@ function renderCurrentView() {
   if (state.view === "book") renderBook();
   else if (state.view === "list") renderList();
   else if (state.view === "edit") renderEdit();
+  else if (state.view === "admin") renderAdmin();
 }
 
 // Toast
@@ -383,109 +374,6 @@ function modal({ title, body, okText = "OK", cancelText = "Abbrechen", onOk }) {
   });
 }
 
-// ================= Profile =================
-function renderProfile(initial) {
-  const main = document.getElementById("main");
-  const p = state.profile || {};
-  document.getElementById("page-title").textContent = initial ? "Willkommen" : "Profil";
-  main.innerHTML = `
-    <div class="card">
-      <h2>${initial ? "Studenten-Daten" : "Profil bearbeiten"}</h2>
-      <p class="muted">Diese Angaben werden mit jeder Buchung gespeichert.</p>
-      <label class="field"><span>Vorname *</span><input id="f-first" type="text" value="${esc(p.firstName || "")}" autocomplete="given-name" /></label>
-      <label class="field"><span>Nachname *</span><input id="f-last" type="text" value="${esc(p.lastName || "")}" autocomplete="family-name" /></label>
-      <label class="field"><span>ID-Person *</span><input id="f-id" type="text" value="${esc(p.idPerson || "")}" inputmode="numeric" /></label>
-      <label class="field"><span>E-Mail *</span><input id="f-email" type="email" value="${esc(p.email || "")}" autocomplete="email" /></label>
-      <label class="field"><span>Jahreskurs *</span><input id="f-kurs" type="text" value="${esc(p.jahreskurs || "")}" placeholder="z.B. JK2 2025/26" /></label>
-      <button id="save-profile" class="btn primary block">Speichern</button>
-      ${state.profile ? "" : `<button id="profile-back" class="btn ghost block" style="margin-top:8px">Zurück zur Übersicht</button>`}
-    </div>
-  `;
-  const backBtn = document.getElementById("profile-back");
-  if (backBtn) backBtn.onclick = () => renderHome();
-  document.getElementById("save-profile").onclick = () => {
-    const data = {
-      firstName: val("f-first"),
-      lastName: val("f-last"),
-      idPerson: val("f-id"),
-      email: val("f-email"),
-      jahreskurs: val("f-kurs"),
-    };
-    for (const k of Object.keys(data)) {
-      if (!data[k]) { toast("Bitte alle Felder ausfüllen", "error"); return; }
-    }
-    if (!/^\S+@\S+\.\S+$/.test(data.email)) { toast("Ungültige E-Mail", "error"); return; }
-    saveProfile(data);
-    toast("Profil gespeichert", "success");
-    showApp();
-    switchView("book");
-    refreshBookings();
-  };
-}
-
-// ================= Settings =================
-async function openSettings() {
-  const wrap = document.createElement("div");
-  const exportBtns = hasFullAccess() ? `
-      <button id="s-export-bookings" class="btn block">Buchungsliste export</button>
-      <button id="s-export-audit" class="btn block">Audit-Log exportieren</button>` : "";
-  if (session.active) {
-    wrap.innerHTML = `
-      <p class="muted" style="margin-top:0">Eingeloggt via QR-Code als <b>${esc(state.profile.firstName)} ${esc(state.profile.lastName)}</b>. Nach 30 Sekunden ohne Aktivität wirst du automatisch abgemeldet.</p>
-      <div class="btn-row" style="flex-direction:column">
-        <button id="s-qr" class="btn block">Mein Login-QR-Code</button>${exportBtns}
-        <button id="s-session-logout" class="btn danger block">Abmelden</button>
-      </div>
-    `;
-    wrap.querySelector("#s-qr").onclick = () => showLoginQr();
-    wrap.querySelector("#s-session-logout").onclick = () => endSession("manual");
-    const eb = wrap.querySelector("#s-export-bookings");
-    if (eb) eb.onclick = () => { exportBookingList(); };
-    const ea = wrap.querySelector("#s-export-audit");
-    if (ea) ea.onclick = () => { exportAuditLog(); };
-    await modal({ title: "Einstellungen", body: wrap, okText: "Schliessen", cancelText: "Abbrechen" });
-    return;
-  }
-  const qrBtn = state.profile ? `
-      <button id="s-qr" class="btn block">Mein Login-QR-Code</button>` : "";
-  wrap.innerHTML = `
-    <p class="muted" style="margin-top:0">Dein Gerät hat eine automatisch erzeugte ID. Buchungen von diesem Gerät kannst du bearbeiten.</p>
-    <div class="hint">Geräte-ID: <code>${esc(state.deviceId || "—")}</code></div>
-    <div class="btn-row" style="flex-direction:column">
-      <button id="s-edit-profile" class="btn block">${state.profile ? "Profil bearbeiten" : "Profil auf diesem Gerät speichern"}</button>${qrBtn}${exportBtns}
-      <button id="s-logout" class="btn danger block">Gerät zurücksetzen und mit neuer ID verknüpfen</button>
-    </div>
-    <p class="muted" style="font-size:12px;margin:8px 0 0">Bereits erfasste Buchungen bleiben erhalten, können jedoch nicht mehr angepasst werden.</p>
-  `;
-  wrap.querySelector("#s-edit-profile").onclick = () => {
-    closeModal();
-    renderProfile(!state.profile);
-  };
-  const sQr = wrap.querySelector("#s-qr");
-  if (sQr) sQr.onclick = () => showLoginQr();
-  const exportBookingsBtn = wrap.querySelector("#s-export-bookings");
-  if (exportBookingsBtn) exportBookingsBtn.onclick = () => { exportBookingList(); };
-  const exportAuditBtn = wrap.querySelector("#s-export-audit");
-  if (exportAuditBtn) exportAuditBtn.onclick = () => { exportAuditLog(); };
-  wrap.querySelector("#s-logout").onclick = async () => {
-    if (confirm("Gerät zurücksetzen und mit neuer ID verknüpfen? Bereits erfasste Buchungen bleiben erhalten, können jedoch nicht mehr angepasst werden.")) {
-      localStorage.removeItem(LS.profile);
-      localStorage.removeItem(LS.deviceId);
-      state.profile = null;
-      state.deviceId = null;
-      closeModal();
-      renderHome();
-      refreshBookings();
-    }
-  };
-  await modal({
-    title: "Einstellungen",
-    body: wrap,
-    okText: "Schliessen",
-    cancelText: "Abbrechen",
-  });
-}
-
 // ================= Book =================
 function renderBook() {
   if (!state.profile) { renderHome(); return; }
@@ -500,7 +388,7 @@ function renderBook() {
   const warnHtml = GH.hasToken() ? "" : `<div class="hint" style="border-color:var(--danger); color:var(--danger)">Buchungs-Token nicht konfiguriert. Bitte Repository-Secret <code>MA_GITHUB_TOKEN</code> setzen und Pages neu deployen.</div>`;
   main.innerHTML = `
     <div class="card">
-      <h2>Eingeloggt als ${esc(state.profile.firstName)} ${esc(state.profile.lastName)}</h2>
+      <h2 id="who">Eingeloggt als ${esc(state.profile.firstName)} ${esc(state.profile.lastName)}</h2>
       <p class="muted">Wähle Materialien und Mengen. Mehrfachauswahl möglich.</p>
     </div>
     ${warnHtml}
@@ -944,7 +832,7 @@ function bindPerPersonInteractions() {
 }
 
 function hasFullAccess() {
-  return !!(state.profile && String(state.profile.idPerson).trim() === "3388");
+  return !!(state.profile && session.isAdmin);
 }
 
 function isOwnBooking(b) {
@@ -1106,7 +994,7 @@ function renderEdit() {
   main.innerHTML = `
     <div class="card">
       <h2>Deine Buchungen</h2>
-      <p class="muted">Nur Buchungen von diesem Gerät können angepasst werden. Sortiert nach Datum.</p>
+      <p class="muted">Deine Buchungen (ID-Person ${esc(state.profile.idPerson)}), neueste zuoberst.</p>
       <div class="totals-grid">
         <div class="totals-cell">
           <div class="totals-label">Privat</div>
@@ -1244,30 +1132,119 @@ function renderHome() {
   const main = document.getElementById("main");
   main.innerHTML = `
     <div class="card scan-card">
-      <button id="scan-btn" class="btn primary block">QR-Code scannen zum Einloggen</button>
-      <button id="manual-profile-btn" class="link-btn" type="button">Ohne QR-Code: Profil auf diesem Gerät speichern</button>
+      <h2>QR-Code vor die Kamera halten</h2>
+      <p class="muted" id="cam-hint">Zum Einloggen deinen persönlichen QR-Code vor die Kamera halten.</p>
+      <button id="cam-start" class="btn primary block" hidden>Kamera aktivieren</button>
     </div>
     ${listSearchHtml()}
     <div id="list" class="booking-list"></div>
   `;
-  document.getElementById("scan-btn").onclick = openScanner;
-  document.getElementById("manual-profile-btn").onclick = () => renderProfile(true);
+  document.getElementById("cam-start").onclick = startScanner;
+  updateCamUi();
   bindListSearch();
   renderListContent();
 }
 
+// ================= Preise (änderbar durch Admin) =================
+const DEFAULT_PRICES = Object.fromEntries(Object.values(MATERIAL_INDEX).map(m => [m.id, m.price]));
+
+function applyPrices(prices) {
+  for (const g of MATERIALS) {
+    for (const it of g.items) {
+      const p = prices && Number(prices[it.id]);
+      it.price = Number.isFinite(p) && p >= 0 ? p : DEFAULT_PRICES[it.id];
+      MATERIAL_INDEX[it.id].price = it.price;
+    }
+  }
+}
+
+async function loadPrices() {
+  try {
+    const data = await GH.loadPrices();
+    applyPrices(data.prices || {});
+    if (state.view === "book" && !document.querySelector(".qty-control input:focus")) {
+      document.querySelectorAll(".material-row[data-id]").forEach(row => {
+        const it = MATERIAL_INDEX[row.dataset.id];
+        const pr = row.querySelector(".price");
+        if (it && pr) pr.textContent = `${formatCHF(it.price)} / Stk.`;
+        const sub = row.querySelector(".sub");
+        if (it && sub) sub.textContent = formatCHF((state.cart[it.id] || 0) * it.price);
+      });
+      updateTotal();
+    }
+  } catch (e) {
+    console.warn("Preise konnten nicht geladen werden:", e);
+  }
+}
+
+// ================= Admin =================
+function renderAdmin() {
+  if (!session.isAdmin) { switchView("book"); return; }
+  document.getElementById("page-title").textContent = "Admin";
+  const main = document.getElementById("main");
+  main.innerHTML = `
+    <div class="card">
+      <h2>Daten exportieren</h2>
+      <div class="btn-row" style="flex-direction:column">
+        <button id="a-export-bookings" class="btn block">Buchungsliste exportieren</button>
+        <button id="a-export-audit" class="btn block">Audit-Log exportieren</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Preise</h2>
+      <p class="muted">Gilt für neue Buchungen. Bestehende Buchungen behalten ihren Preis.</p>
+      ${MATERIALS.map(g => `
+        <div class="price-group">
+          <div class="price-group-title">${esc(g.group)}</div>
+          ${g.items.map(it => `
+            <label class="price-row">
+              <span>${esc(it.label)}</span>
+              <input type="number" inputmode="decimal" min="0" step="0.05" data-price="${esc(it.id)}" value="${it.price.toFixed(2)}" />
+            </label>`).join("")}
+        </div>`).join("")}
+      <button id="a-save-prices" class="btn primary block" style="margin-top:12px">Preise speichern</button>
+    </div>
+  `;
+  document.getElementById("a-export-bookings").onclick = () => exportBookingList();
+  document.getElementById("a-export-audit").onclick = () => exportAuditLog();
+  document.getElementById("a-save-prices").onclick = saveAdminPrices;
+}
+
+async function saveAdminPrices() {
+  const prices = {};
+  for (const inp of document.querySelectorAll("[data-price]")) {
+    const v = Number(String(inp.value).replace(",", "."));
+    if (!Number.isFinite(v) || v < 0) { toast("Ungültiger Preis", "error"); inp.focus(); return; }
+    prices[inp.dataset.price] = Math.round(v * 100) / 100;
+  }
+  const btn = document.getElementById("a-save-prices");
+  btn.disabled = true;
+  try {
+    await GH.savePrices(prices, currentActor());
+    applyPrices(prices);
+    toast("Preise gespeichert", "success");
+  } catch (e) {
+    console.error(e);
+    toast("Fehler: " + e.message, "error");
+  } finally {
+    btn.disabled = false;
+  }
+}
+
 // ================= QR-Login Session =================
 const SESSION_MS = 30000;
+const ADMIN_ID = "3388";
 const session = {
   active: false,
+  isAdmin: false,
   expiresAt: 0,
   tick: null,
-  busy: 0,               // laufende Server-Requests: währenddessen nicht abmelden
-  homeDeviceId: null,    // Geräte-ID des Kiosk-Geräts, wird nach Logout wiederhergestellt
+  busy: 0,               // laufende Server-Requests: währenddessen nicht abmelden/wechseln
+  homeDeviceId: null,
 };
 
-// Server-Requests zählen, damit eine laufende Buchung nicht durch den Timeout abgebrochen wird
-["addBooking", "updateBooking", "deleteBooking", "addNote", "deleteNote", "loadAll"].forEach(fn => {
+// Server-Requests zählen, damit eine laufende Buchung nicht durch Timeout/Wechsel unterbrochen wird
+["addBooking", "updateBooking", "deleteBooking", "addNote", "deleteNote", "loadAll", "savePrices"].forEach(fn => {
   const orig = GH[fn].bind(GH);
   GH[fn] = async (...args) => {
     session.busy++;
@@ -1276,27 +1253,62 @@ const session = {
   };
 });
 
-function startSession(profile) {
-  if (state.profile && !session.active) return; // Gerät hat bereits ein festes Profil
+function samePerson(a, b) {
+  return !!(a && b && a.idPerson === b.idPerson && a.firstName === b.firstName && a.lastName === b.lastName);
+}
+
+// Login bzw. Benutzerwechsel. Bei einem Wechsel bleiben Ansicht, Warenkorb und offene Dialoge erhalten.
+function startSession(profile, isAdmin) {
+  if (session.active && samePerson(state.profile, profile)) { bumpSession(); return; }
+  const prev = session.active ? state.profile : null;
   session.active = true;
+  session.isAdmin = !!isAdmin;
   session.homeDeviceId = session.homeDeviceId || state.deviceId;
   state.profile = profile;
-  // Eigene Geräte-ID pro Person, damit Kiosk-Buchungen nicht von anderen Personen bearbeitbar sind
   state.deviceId = "qr:" + profile.idPerson;
-  state.cart = {};
-  state.plates = [""];
-  state.paymentType = "privat";
-  state.searchListing = "";
-  applyPaymentTheme(state.paymentType);
-  showApp();
-  switchView("book");
+  const name = `${profile.firstName} ${profile.lastName}`.trim();
+  document.getElementById("sp-name").textContent = name;
   show("session-pill", "flex");
-  document.getElementById("sp-name").textContent = `${profile.firstName} ${profile.lastName}`;
   bumpSession();
   clearInterval(session.tick);
   session.tick = setInterval(sessionTick, 250);
   sessionTick();
-  toast(`Eingeloggt als ${profile.firstName} ${profile.lastName}`, "success");
+  if (!prev) {
+    state.cart = {};
+    state.plates = [""];
+    state.paymentType = "privat";
+    state.searchListing = "";
+    applyPaymentTheme(state.paymentType);
+    showApp();
+    switchView(session.isAdmin ? "admin" : "book");
+    toast(`Eingeloggt als ${name}`, "success");
+    return;
+  }
+  // Benutzerwechsel
+  showApp();
+  if (state.view === "admin" && !session.isAdmin) switchView("book");
+  else if (state.view === "book") {
+    const who = document.getElementById("who");
+    if (who) who.textContent = `Eingeloggt als ${name}`;
+  } else if (state.view === "list") renderListContent();
+  else if (state.view === "edit") renderEdit();
+  showSwitchBanner(`${prev.firstName} ${prev.lastName}`.trim(), name);
+}
+
+let switchBannerTimer;
+function showSwitchBanner(from, to) {
+  const el = document.getElementById("switch-banner");
+  el.innerHTML = `Benutzer gewechselt: <s>${esc(from)}</s> → <b>${esc(to)}</b>`;
+  show(el, "block");
+  el.classList.remove("flash");
+  void el.offsetWidth;
+  el.classList.add("flash");
+  const pill = document.getElementById("session-pill");
+  pill.classList.remove("flash");
+  void pill.offsetWidth;
+  pill.classList.add("flash");
+  clearTimeout(switchBannerTimer);
+  switchBannerTimer = setTimeout(() => hide(el), 5000);
 }
 
 function bumpSession() {
@@ -1320,6 +1332,7 @@ function sessionTick() {
 function endSession(reason) {
   if (!session.active) return;
   session.active = false;
+  session.isAdmin = false;
   clearInterval(session.tick);
   session.tick = null;
   closeModal();
@@ -1331,38 +1344,47 @@ function endSession(reason) {
   state.searchListing = "";
   state.searchPerson = "";
   hide("session-pill");
+  hide("switch-banner");
   renderHome();
   refreshBookings();
   toast(reason === "timeout" ? "Automatisch abgemeldet" : "Abgemeldet");
 }
 
+async function sha256Hex(text) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
 // QR-Inhalt → Profil. Unterstützt:
-//  - JSON {"ma":1,"f","l","i","e","k"} (vom Button "Mein Login-QR-Code") oder mit Langnamen
-//  - URL mit denselben Parametern
+//  - Admin: {"ma":1,"admin":"<Schlüssel>"} (SHA-256 muss APP_CONFIG.adminKeyHash entsprechen)
+//  - JSON {"ma":1,"f","l","i","e","k"} (PDF aus tools/make_qr_pdf.py)
 //  - nur ID-Person → Daten aus der letzten Buchung dieser Person
-function parseLoginQr(text) {
+async function parseLoginQr(text) {
   const raw = String(text || "").trim();
-  const pick = (get) => ({
-    firstName: (get("f") || get("firstName") || "").trim(),
-    lastName: (get("l") || get("lastName") || "").trim(),
-    idPerson: String(get("i") || get("idPerson") || "").trim(),
-    email: (get("e") || get("email") || "").trim(),
-    jahreskurs: (get("k") || get("jahreskurs") || "").trim(),
-  });
+  let obj = null;
+  if (raw.startsWith("{")) { try { obj = JSON.parse(raw); } catch {} }
+  if (obj && obj.admin) {
+    const expected = (typeof APP_CONFIG !== "undefined" && APP_CONFIG.adminKeyHash) || "";
+    if (expected && (await sha256Hex(String(obj.admin))) === expected) {
+      return { profile: { firstName: "Admin", lastName: "", idPerson: ADMIN_ID, email: "", jahreskurs: "" }, isAdmin: true };
+    }
+    return { error: "Admin-QR-Code ungültig" };
+  }
   let profile = null;
-  if (raw.startsWith("{")) {
-    try { const o = JSON.parse(raw); profile = pick(k => o[k]); } catch {}
-  } else if (/^https?:\/\//i.test(raw)) {
-    try { const u = new URL(raw); profile = pick(k => u.searchParams.get(k)); } catch {}
+  if (obj) {
+    const get = (a, b) => String(obj[a] ?? obj[b] ?? "").trim();
+    profile = { firstName: get("f", "firstName"), lastName: get("l", "lastName"), idPerson: get("i", "idPerson"),
+      email: get("e", "email"), jahreskurs: get("k", "jahreskurs") };
   } else if (/^[A-Za-z0-9._-]{1,40}$/.test(raw)) {
     profile = { idPerson: raw };
   }
   if (!profile || !profile.idPerson) return { error: "QR-Code nicht erkannt" };
+  if (profile.idPerson === ADMIN_ID) return { error: "QR-Code nicht erkannt" };
   if (!profile.firstName || !profile.lastName) {
     const last = state.bookings
       .filter(b => String(b.idPerson || "").trim() === profile.idPerson)
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
-    if (!last) return { error: `ID ${profile.idPerson} unbekannt – bitte Login-QR-Code aus dem Profil verwenden` };
+    if (!last) return { error: `ID ${profile.idPerson} unbekannt` };
     profile = {
       firstName: profile.firstName || last.firstName || "",
       lastName: profile.lastName || last.lastName || "",
@@ -1374,41 +1396,17 @@ function parseLoginQr(text) {
   return { profile };
 }
 
-function loginQrPayload(p) {
-  return JSON.stringify({ ma: 1, f: p.firstName, l: p.lastName, i: p.idPerson, e: p.email, k: p.jahreskurs });
-}
-
-function showLoginQr() {
-  const p = state.profile;
-  if (!p) return;
-  const qr = qrcode(0, "M");
-  qrcode.stringToBytes = qrcode.stringToBytesFuncs["UTF-8"];
-  qr.addData(loginQrPayload(p), "Byte");
-  qr.make();
-  const wrap = document.createElement("div");
-  wrap.innerHTML = `
-    <p class="muted" style="margin-top:0">Diesen Code an der Materialausgabe vor die Kamera halten, um dich einzuloggen. Screenshot machen oder ausdrucken.</p>
-    <div class="qr-box">${qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true })}</div>
-    <p class="muted" style="text-align:center; margin-bottom:0">${esc(p.firstName)} ${esc(p.lastName)} · ID ${esc(p.idPerson)}</p>
-  `;
-  modal({ title: "Mein Login-QR-Code", body: wrap, okText: "Schliessen", cancelText: "Zurück" });
-}
-
-// ================= Kamera-Scanner =================
+// ================= Kamera-Scanner (läuft dauerhaft, prüft jede Sekunde) =================
 const LS_CAM = "ma.scannerFacing.v1";
-const scanner = { stream: null, raf: null, detector: null, canvas: null, lastErr: 0, running: false };
+const SCAN_INTERVAL_MS = 1000;
+const scanner = { stream: null, timer: null, detector: null, canvas: null, lastErr: 0, decoding: false, error: "" };
 
-async function openScanner() {
-  if (scanner.running) return;
+async function startScanner() {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    toast("Kamera wird von diesem Browser nicht unterstützt", "error");
+    scanner.error = "Kamera wird von diesem Browser nicht unterstützt (HTTPS nötig).";
+    updateCamUi();
     return;
   }
-  scanner.running = true;
-  show("scanner", "flex");
-  setScannerStatus("Kamera wird gestartet …");
-  // Buchungen laden, damit Codes mit nur ID-Person aufgelöst werden können
-  if (!state.bookings.length) refreshBookings();
   if (!scanner.detector && "BarcodeDetector" in window) {
     try {
       const formats = await window.BarcodeDetector.getSupportedFormats();
@@ -1421,7 +1419,7 @@ async function openScanner() {
 async function startCamera() {
   stopCameraStream();
   const facing = localStorage.getItem(LS_CAM) || "user";
-  const video = document.getElementById("scanner-video");
+  const video = document.getElementById("cam-video");
   try {
     scanner.stream = await navigator.mediaDevices.getUserMedia({
       video: { facingMode: { ideal: facing }, width: { ideal: 1280 }, height: { ideal: 720 } },
@@ -1429,41 +1427,45 @@ async function startCamera() {
     });
   } catch (e) {
     console.error(e);
-    setScannerStatus("Kein Kamerazugriff. Bitte Kamera-Berechtigung erlauben.");
+    scanner.error = "Kein Kamerazugriff. Bitte Kamera-Berechtigung erlauben.";
+    updateCamUi();
     return;
   }
-  if (!scanner.running) { stopCameraStream(); return; }
+  scanner.error = "";
   video.srcObject = scanner.stream;
   video.classList.toggle("mirrored", facing === "user");
   try { await video.play(); } catch {}
-  setScannerStatus("QR-Code in den Rahmen halten");
-  scanLoop();
+  // Stream bricht ab (z.B. Kamera getrennt) → neu verbinden
+  scanner.stream.getVideoTracks().forEach(t => t.addEventListener("ended", () => setTimeout(startCamera, 2000)));
+  updateCamUi();
+  clearInterval(scanner.timer);
+  scanner.timer = setInterval(scanOnce, SCAN_INTERVAL_MS);
+}
+
+function updateCamUi() {
+  const ok = !!scanner.stream && !scanner.error;
+  const cam = document.getElementById("cam");
+  if (cam) { if (ok) show(cam, "block"); else hide(cam); }
+  document.body.classList.toggle("has-cam", ok);
+  const btn = document.getElementById("cam-start");
+  if (btn) btn.hidden = ok;
+  const hint = document.getElementById("cam-hint");
+  if (hint) hint.textContent = scanner.error || "Zum Einloggen deinen persönlichen QR-Code vor die Kamera (unten rechts) halten.";
 }
 
 function switchScannerCamera() {
   const cur = localStorage.getItem(LS_CAM) || "user";
   localStorage.setItem(LS_CAM, cur === "user" ? "environment" : "user");
-  if (scanner.running) startCamera();
-}
-
-function setScannerStatus(t) {
-  const el = document.getElementById("scanner-status");
-  if (el) el.textContent = t;
+  startCamera();
 }
 
 function stopCameraStream() {
-  cancelAnimationFrame(scanner.raf);
-  scanner.raf = null;
+  clearInterval(scanner.timer);
+  scanner.timer = null;
   if (scanner.stream) scanner.stream.getTracks().forEach(t => t.stop());
   scanner.stream = null;
-  const video = document.getElementById("scanner-video");
+  const video = document.getElementById("cam-video");
   if (video) video.srcObject = null;
-}
-
-function stopScanner() {
-  scanner.running = false;
-  stopCameraStream();
-  hide("scanner");
 }
 
 async function decodeFrame(video) {
@@ -1474,7 +1476,7 @@ async function decodeFrame(video) {
   if (typeof jsQR !== "function") return null;
   const w = video.videoWidth, h = video.videoHeight;
   if (!w || !h) return null;
-  const scale = Math.min(1, 640 / Math.max(w, h));
+  const scale = Math.min(1, 800 / Math.max(w, h));
   const cw = Math.round(w * scale), ch = Math.round(h * scale);
   if (!scanner.canvas) scanner.canvas = document.createElement("canvas");
   const c = scanner.canvas;
@@ -1486,40 +1488,34 @@ async function decodeFrame(video) {
   return res ? res.data : null;
 }
 
-function scanLoop() {
-  const video = document.getElementById("scanner-video");
-  let lastRun = 0;
-  let decoding = false;
-  const step = async (ts) => {
-    if (!scanner.running || !scanner.stream) return;
-    scanner.raf = requestAnimationFrame(step);
-    if (decoding || ts - lastRun < 150 || video.readyState < 2) return;
-    lastRun = ts;
-    decoding = true;
-    try {
-      const text = await decodeFrame(video);
-      if (text && scanner.running) handleScan(text);
-    } catch (e) {
-      console.warn(e);
-    } finally {
-      decoding = false;
-    }
-  };
-  scanner.raf = requestAnimationFrame(step);
+async function scanOnce() {
+  const video = document.getElementById("cam-video");
+  if (scanner.decoding || !scanner.stream || document.hidden || video.readyState < 2) return;
+  if (session.busy > 0) return; // während Speichern keinen Wechsel
+  scanner.decoding = true;
+  try {
+    const text = await decodeFrame(video);
+    if (text) await handleScan(text);
+  } catch (e) {
+    console.warn(e);
+  } finally {
+    scanner.decoding = false;
+  }
 }
 
-function handleScan(text) {
-  const { profile, error } = parseLoginQr(text);
+async function handleScan(text) {
+  const { profile, isAdmin, error } = await parseLoginQr(text);
   if (profile) {
-    if (navigator.vibrate) try { navigator.vibrate(80); } catch {}
-    stopScanner();
-    startSession(profile);
+    const isNew = !session.active || !samePerson(state.profile, profile);
+    if (isNew && navigator.vibrate) try { navigator.vibrate(80); } catch {}
+    const cam = document.getElementById("cam");
+    if (cam && isNew) { cam.classList.remove("hit"); void cam.offsetWidth; cam.classList.add("hit"); }
+    startSession(profile, isAdmin);
     return;
   }
   const now = Date.now();
-  if (now - scanner.lastErr > 2000) {
+  if (now - scanner.lastErr > 3000) {
     scanner.lastErr = now;
-    setScannerStatus(error);
     toast(error, "error");
   }
 }

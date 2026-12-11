@@ -28,7 +28,6 @@
           <span id="sp-sec" class="sp-sec"></span>
           <button id="sp-logout" class="btn small" type="button">Abmelden</button>
         </div>
-        <button id="settings-btn" class="icon-btn" title="Einstellungen" aria-label="Einstellungen">⚙</button>
       </div>
     </header>
 
@@ -36,23 +35,17 @@
       <button class="tab active" data-view="book">Buchen</button>
       <button class="tab" data-view="list">Buchungsliste</button>
       <button class="tab" data-view="edit">Buchungen Anpassen</button>
+      <button class="tab" data-view="admin" hidden style="display:none">Admin</button>
     </nav>
 
     <main id="main"></main>
 
-    <div id="scanner" class="scanner" hidden style="display:none">
-      <div class="scanner-card">
-        <h3>QR-Code scannen</h3>
-        <div class="scanner-view">
-          <video id="scanner-video" playsinline muted autoplay></video>
-          <div class="scanner-frame"></div>
-        </div>
-        <p id="scanner-status" class="muted">Kamera wird gestartet …</p>
-        <div class="modal-actions">
-          <button id="scanner-switch" class="btn ghost" type="button">Kamera wechseln</button>
-          <button id="scanner-cancel" class="btn" type="button">Abbrechen</button>
-        </div>
-      </div>
+    <div id="switch-banner" class="switch-banner" hidden style="display:none"></div>
+
+    <div id="cam" class="cam" hidden style="display:none">
+      <video id="cam-video" playsinline muted autoplay></video>
+      <div class="cam-frame"></div>
+      <button id="cam-switch" class="cam-switch" type="button" title="Kamera wechseln" aria-label="Kamera wechseln">⟲</button>
     </div>
 
     <div id="toast" class="toast" hidden style="display:none"></div>
@@ -69,7 +62,6 @@
   </div>
 
   <script src="js/vendor/jsQR.min.js?v=__BUILD_ID__"></script>
-  <script src="js/vendor/qrcode.min.js?v=__BUILD_ID__"></script>
   <script src="js/config.js?v=__BUILD_ID__"></script>
   <script src="js/materials.js?v=__BUILD_ID__"></script>
   <script src="js/github.js?v=__BUILD_ID__"></script>
